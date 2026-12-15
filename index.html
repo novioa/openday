@@ -41,7 +41,7 @@
     <!-- SCHERMATA INIZIALE CON LOCANDINA OPEN DAY (OPENDAY.PDF) -->
     <div id="welcome-overlay" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-900/85 via-sky-950/85 to-slate-900/90 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-6 transition-opacity duration-500 overflow-y-auto">
         <div class="max-w-xl w-full bg-gradient-to-b from-sky-100 via-sky-50 to-amber-50 rounded-3xl shadow-2xl border-4 border-white/90 p-5 sm:p-7 text-center flex flex-col items-center relative overflow-hidden">
-            <!-- Elementi decorativi e formule dal manifesto Openday.pdf -->
+            <!-- Formule dal manifesto Openday.pdf -->
             <div class="w-full flex items-center justify-between text-xs sm:text-sm font-mono font-bold text-sky-900/75 px-1 select-none">
                 <span class="bg-white/80 px-2.5 py-0.5 rounded-full shadow-sm">4*5 = 20</span>
                 <span class="bg-white/80 px-2.5 py-0.5 rounded-full shadow-sm">e = mc²</span>
@@ -99,10 +99,9 @@
     <div id="app-container" class="relative w-full h-full">
         <canvas id="school-canvas"></canvas>
 
-        <!-- HEADER SUPERIORE CON CONTROLLI -->
+        <!-- HEADER SUPERIORI CON CONTROLLI -->
         <header class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-            <!-- Titolo Scuola + Riapri Locandina -->
-            <button id="btn-show-logo" class="pointer-events-auto text-left bg-white/90 hover:bg-white backdrop-blur-md border border-white/70 shadow-lg rounded-2xl px-4 py-2.5 flex items-center gap-3 transition active:scale-95" title="Mostra la locandina Open Day dell'Istituto">
+            <button id="btn-show-logo" class="pointer-events-auto text-left bg-white/90 hover:bg-white backdrop-blur-md border border-white/70 shadow-lg rounded-2xl px-4 py-2.5 flex items-center gap-3 transition active:scale-95" title="Riapri locandina Open Day">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-pink-500 via-amber-500 to-sky-600 text-white flex items-center justify-center font-black text-base shadow">
                     🎵
                 </div>
@@ -116,7 +115,6 @@
                 </div>
             </button>
 
-            <!-- Controlli Rapidi Vista & Passaporto NFC -->
             <div class="pointer-events-auto flex items-center gap-2">
                 <button id="btn-toggle-exploded" class="bg-white/90 hover:bg-white text-slate-800 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-lg border border-slate-200/80 transition active:scale-95 flex items-center gap-1.5">
                     <span>🏢</span>
@@ -151,8 +149,8 @@
                     🤖 Lab. Informatico (2° Piano)
                 </button>
             </div>
-            <div class="bg-slate-900/75 text-white/90 text-[11px] px-3 py-1 rounded-full backdrop-blur-sm">
-                Planimetria fedele • Piano Terra + 2° Piano (Solo Lab. Informatico) • Tocca un'aula o il <strong>Timbro NFC</strong> 📡
+            <div class="bg-slate-900/75 text-white/90 text-[11px] px-3 py-1 rounded-full backdrop-blur-sm text-center">
+                Piano Terra + Scala Est + 2° Piano (Solo Lab. Informatico) • Tocca un'aula o il <strong>Timbro NFC</strong> 📡
             </div>
         </nav>
 
@@ -176,7 +174,6 @@
                 Descrizione laboratorio.
             </p>
 
-            <!-- Simboli Distintivi dell'Aula -->
             <div class="mt-3">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                     Simboli Distintivi Presenti
@@ -195,7 +192,7 @@
                     </span>
                 </div>
                 <div class="text-[11px] font-mono text-slate-300 space-y-0.5 bg-slate-950/70 p-2 rounded-lg border border-slate-800">
-                    <div><span class="text-slate-500">UID:</span> <span id="nfc-uid">04:A1:2B:9C</span></div>
+                    <div><span class="text-slate-500">UID:</span> <span id="nfc-uid">04:12:NA:01:8A</span></div>
                     <div><span class="text-slate-500">NDEF:</span> <span id="nfc-ndef" class="text-sky-300">...</span></div>
                     <div class="truncate"><span class="text-slate-500">URI:</span> <span id="nfc-uri" class="text-emerald-300">...</span></div>
                 </div>
@@ -205,7 +202,7 @@
                         <span>📲</span>
                         <span id="btn-tap-nfc-label">Appoggia &amp; Timbra NFC</span>
                     </button>
-                    <button id="btn-copy-nfc" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs py-2.5 px-3 rounded-xl transition active:scale-95" title="Copia payload NDEF">
+                    <button id="btn-copy-nfc" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs py-2.5 px-3 rounded-xl transition active:scale-95" title="Copia URI/NDEF Tag NFC">
                         📋
                     </button>
                 </div>
@@ -259,7 +256,7 @@
 
     <script>
         // =========================================================================
-        // 1. CONFIGURAZIONE AULE FEDELE ALLA PLANIMETRIA (PT + SOLO LAB. INF. AL 2° PIANO)
+        // 1. CONFIGURAZIONE AULE E TAG NFC (https://novioa.github.io/openday/)
         // =========================================================================
         const ROOMS_CONFIG = [
             {
@@ -277,7 +274,7 @@
                     uid: '04:12:NA:01:8A',
                     title: 'TIMBRO INGRESSO-ARTE',
                     ndefText: 'IC_NOVIO_ATELLANO|INGRESSO_ARTE|PENNELLI_COLORI',
-                    uri: 'https://icnovioatellano.edu.it/openday/nfc/ingresso-arte'
+                    uri: 'https://novioa.github.io/openday/?stamp=ingresso_arte'
                 }
             },
             {
@@ -295,7 +292,7 @@
                     uid: '04:35:NA:02:9C',
                     title: 'TIMBRO TEATRO',
                     ndefText: 'IC_NOVIO_ATELLANO|TEATRO|ESECUZIONI_MUSICALI',
-                    uri: 'https://icnovioatellano.edu.it/openday/nfc/teatro'
+                    uri: 'https://novioa.github.io/openday/?stamp=teatro'
                 }
             },
             {
@@ -313,7 +310,7 @@
                     uid: '04:48:NA:03:1E',
                     title: 'TIMBRO LINGUISTICO',
                     ndefText: 'IC_NOVIO_ATELLANO|LINGUISTICO|UK_FR_ETWINNING',
-                    uri: 'https://icnovioatellano.edu.it/openday/nfc/linguistico'
+                    uri: 'https://novioa.github.io/openday/?stamp=linguistico'
                 }
             },
             {
@@ -331,7 +328,7 @@
                     uid: '04:71:NA:04:3D',
                     title: 'TIMBRO PALESTRA',
                     ndefText: 'IC_NOVIO_ATELLANO|PALESTRA|ATTIVITA_MOTORIA',
-                    uri: 'https://icnovioatellano.edu.it/openday/nfc/palestra'
+                    uri: 'https://novioa.github.io/openday/?stamp=palestra'
                 }
             },
             {
@@ -349,13 +346,13 @@
                     uid: '04:59:NA:05:7B',
                     title: 'TIMBRO INFORMATICA (2° P.)',
                     ndefText: 'IC_NOVIO_ATELLANO|2_PIANO|INFORMATICA_TEC_3D_ROBOT',
-                    uri: 'https://icnovioatellano.edu.it/openday/nfc/informatica'
+                    uri: 'https://novioa.github.io/openday/?stamp=informatica'
                 }
             }
         ];
 
         // =========================================================================
-        // 2. STATO APPLICAZIONE & REGISTRO TIMBRI NFC
+        // 2. STATO GLOBALE SCENA & PASSAPORTO NFC
         // =========================================================================
         let scene, camera, renderer, raycaster, mouse;
         let clock = new THREE.Clock();
@@ -363,7 +360,7 @@
         let isExploded = false;
         const collectedStamps = new Set();
         const programmedNfcStamps = {};
-        let clickableMeshes = [];
+        const clickableMeshes = [];
         const roomGroups = {};
         let secondFloorDeck = null;
         let staircaseGroup = null;
@@ -377,7 +374,8 @@
             miniRobot: null,
             nfcBadges: [],
             treeCrowns: [],
-            visitors: []
+            visitors: [],
+            stairWalker: null
         };
 
         let cameraState = {
@@ -396,7 +394,7 @@
         };
 
         // =========================================================================
-        // 3. FEEDBACK SONORO CON TONE.JS (LETTURA TAG NFC)
+        // 3. FEEDBACK SONORO CON TONE.JS
         // =========================================================================
         function playNfcBeep(isSuccess = true) {
             try {
@@ -422,26 +420,23 @@
         }
 
         // =========================================================================
-        // 4A. TIMBRO FISICO + TAG NFC PROGRAMMATO PER OGNI AULA
+        // 4. TIMBRO FISICO + TAG NFC PROGRAMMATO PER OGNI AULA
         // =========================================================================
         function attachProgrammedNfcStamp(roomCfg, group, pos) {
             const stampGroup = new THREE.Group();
 
-            // Base timbro
             const baseMesh = new THREE.Mesh(
                 new THREE.BoxGeometry(0.46, 0.08, 0.32),
                 new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
             );
             baseMesh.position.y = 0.04;
 
-            // Impugnatura ergonomica
             const handleMesh = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.06, 0.09, 0.14, 14),
                 new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35 })
             );
             handleMesh.position.y = 0.14;
 
-            // Placca Tag NFC programmato
             const canvas = document.createElement('canvas');
             canvas.width = 256;
             canvas.height = 128;
@@ -452,7 +447,6 @@
             ctx.lineWidth = 5;
             ctx.strokeRect(6, 6, 244, 116);
 
-            // Onde NFC
             ctx.strokeStyle = '#fde047';
             ctx.lineWidth = 5;
             [16, 28, 40].forEach((r) => {
@@ -483,7 +477,6 @@
             );
             nfcBadge.position.set(0, 0.32, 0);
 
-            // Rendi cliccabili/toccabili tutti gli elementi del timbro NFC
             [baseMesh, handleMesh, nfcBadge].forEach((mesh) => {
                 mesh.userData = {
                     type: 'nfc_stamp',
@@ -512,147 +505,14 @@
         }
 
         // =========================================================================
-        // 4B. SCALA ARCHITETTONICA A DUE RAMPE TRA PIANO TERRA E PIANO SUPERIORE
-        // =========================================================================
-        function buildConnectingStaircase() {
-            const stairGroup = new THREE.Group();
-            // Posizionata nell'ala Est (x = 8.45, z = -1.6) tra corridoio PT e 2° Piano
-            stairGroup.position.set(8.45, 0, -1.6);
-
-            const stepMat = new THREE.MeshStandardMaterial({
-                color: 0xe2e8f0,
-                roughness: 0.35,
-                metalness: 0.1
-            });
-            const riserMat = new THREE.MeshStandardMaterial({
-                color: 0x0284c7,
-                roughness: 0.4
-            });
-            const railMat = new THREE.MeshStandardMaterial({
-                color: 0x0f172a,
-                metalness: 0.75,
-                roughness: 0.25
-            });
-            const glassGuardMat = new THREE.MeshStandardMaterial({
-                color: 0x38bdf8,
-                transparent: true,
-                opacity: 0.28,
-                roughness: 0.15
-            });
-
-            // Primo pianerottolo intermedio (y = 2.9, quota 1° piano)
-            const landingMid = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.2, 1.3), stepMat);
-            landingMid.position.set(0, 2.85, -1.55);
-            landingMid.castShadow = true;
-            landingMid.receiveShadow = true;
-            stairGroup.add(landingMid);
-
-            // Pianerottolo di arrivo al 2° Piano (y = 5.75) collegato al Laboratorio Informatico
-            const landingTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.22, 1.4), stepMat);
-            landingTop.position.set(-0.2, 5.7, 1.35);
-            landingTop.castShadow = true;
-            landingTop.receiveShadow = true;
-            stairGroup.add(landingTop);
-
-            // Rampa 1: dal Piano Terra (z = 1.1, y = 0.08) al pianerottolo intermedio (z = -0.9, y = 2.85)
-            const stepsFlight1 = 12;
-            for (let i = 0; i < stepsFlight1; i++) {
-                const t = (i + 0.5) / stepsFlight1;
-                const sy = 0.08 + t * 2.75;
-                const sz = 1.1 - t * 2.0;
-
-                const tread = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.09, 0.24), stepMat);
-                tread.position.set(-0.52, sy, sz);
-                tread.castShadow = true;
-                tread.receiveShadow = true;
-
-                const strip = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.03, 0.04), riserMat);
-                strip.position.set(-0.52, sy + 0.04, sz + 0.11);
-
-                stairGroup.add(tread, strip);
-            }
-
-            // Rampa 2: dal pianerottolo intermedio (z = -0.9, y = 2.95) al 2° Piano (z = 0.7, y = 5.75)
-            const stepsFlight2 = 12;
-            for (let i = 0; i < stepsFlight2; i++) {
-                const t = (i + 0.5) / stepsFlight2;
-                const sy = 2.95 + t * 2.75;
-                const sz = -0.9 + t * 1.65;
-
-                const tread = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.09, 0.22), stepMat);
-                tread.position.set(0.52, sy, sz);
-                tread.castShadow = true;
-                tread.receiveShadow = true;
-
-                const strip = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.03, 0.04), riserMat);
-                strip.position.set(0.52, sy + 0.04, sz - 0.10);
-
-                stairGroup.add(tread, strip);
-            }
-
-            // Corrimano inclinato Rampa 1
-            const rail1 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 3.55, 10), railMat);
-            rail1.position.set(-0.96, 2.2, 0.1);
-            rail1.rotation.x = Math.atan2(2.0, 2.75);
-            stairGroup.add(rail1);
-
-            // Corrimano inclinato Rampa 2
-            const rail2 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 3.35, 10), railMat);
-            rail2.position.set(0.96, 5.05, -0.05);
-            rail2.rotation.x = -Math.atan2(1.65, 2.75);
-            stairGroup.add(rail2);
-
-            // Montanti verticali e parapetto vetrato del vano scala
-            [
-                [-1.05, 1.1], [1.05, 1.1],
-                [-1.05, -2.15], [1.05, -2.15]
-            ].forEach(([px, pz]) => {
-                const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 6.6, 0.1), railMat);
-                post.position.set(px, 3.3, pz);
-                stairGroup.add(post);
-            });
-
-            const sideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.04, 6.4, 3.25), glassGuardMat);
-            sideGlass.position.set(1.05, 3.2, -0.52);
-            stairGroup.add(sideGlass);
-
-            // Insegna luminosa "SCALA PER 2° PIANO • LAB. INFORMATICO"
-            const stairSignCanvas = document.createElement('canvas');
-            stairSignCanvas.width = 384;
-            stairSignCanvas.height = 96;
-            const sctx = stairSignCanvas.getContext('2d');
-            sctx.fillStyle = '#0f172a';
-            sctx.fillRect(0, 0, 384, 96);
-            sctx.strokeStyle = '#10b981';
-            sctx.lineWidth = 6;
-            sctx.strokeRect(4, 4, 376, 88);
-            sctx.fillStyle = '#34d399';
-            sctx.font = '800 22px Inter, sans-serif';
-            sctx.textAlign = 'center';
-            sctx.fillText('⬆️ SCALA 2° PIANO', 192, 42);
-            sctx.fillStyle = '#ffffff';
-            sctx.font = '700 18px Inter, sans-serif';
-            sctx.fillText('LAB. INFORMATICO', 192, 74);
-
-            const stairSign = new THREE.Mesh(
-                new THREE.BoxGeometry(2.1, 0.52, 0.08),
-                new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(stairSignCanvas) })
-            );
-            stairSign.position.set(0, 2.35, 1.15);
-            stairGroup.add(stairSign);
-
-            return stairGroup;
-        }
-
-        // =========================================================================
-        // 5. ARREDI & SIMBOLI DISTINTIVI PER OGNI AULA
+        // 5. SIMBOLI DISTINTIVI E ARREDI PER CIASCUNA AULA
         // =========================================================================
         function populateRoomFurniture(roomCfg, group) {
             const id = roomCfg.id;
             const [w, h, d] = roomCfg.size;
 
             if (id === 'ingresso_arte') {
-                // Porte d'ingresso frontali (Porte 1 e 2 della planimetria)
+                // Porte d'ingresso frontali (Porte 1 e 2)
                 const leftDoor = new THREE.Mesh(
                     new THREE.BoxGeometry(0.95, 2.1, 0.1),
                     new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 })
@@ -702,7 +562,7 @@
                     group.add(brushGroup);
                 });
 
-                // Cavalletto con tela colorata
+                // Cavalletto con tela
                 const easelStand = new THREE.Mesh(
                     new THREE.BoxGeometry(0.08, 1.5, 0.08),
                     new THREE.MeshStandardMaterial({ color: 0x92400e })
@@ -721,7 +581,7 @@
                 attachProgrammedNfcStamp(roomCfg, group, [0.45, 0.83, 0.12]);
 
             } else if (id === 'teatro') {
-                // Palcoscenico, quinte e strumenti musicali per esecuzioni dal vivo
+                // Palcoscenico, quinte e strumenti musicali
                 const stage = new THREE.Mesh(
                     new THREE.BoxGeometry(w - 0.7, 0.42, 1.45),
                     new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.6 })
@@ -739,7 +599,7 @@
                     group.add(curtain);
                 });
 
-                // Pianoforte a coda
+                // Pianoforte
                 const grandPiano = new THREE.Mesh(
                     new THREE.BoxGeometry(1.25, 0.5, 0.85),
                     new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25 })
@@ -755,7 +615,7 @@
                 group.add(grandPiano, pianoKeys);
                 animatedProps.theaterProps.push(grandPiano);
 
-                // Batteria con grancassa e piatto dorato
+                // Batteria
                 const drumGroup = new THREE.Group();
                 const bassDrum = new THREE.Mesh(
                     new THREE.CylinderGeometry(0.34, 0.34, 0.38, 16),
@@ -774,7 +634,7 @@
                 group.add(drumGroup);
                 animatedProps.theaterProps.push(cymbal);
 
-                // Chitarra sul palco
+                // Chitarra
                 const guitarBody = new THREE.Mesh(
                     new THREE.BoxGeometry(0.3, 0.1, 0.68),
                     new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.45 })
@@ -784,7 +644,6 @@
                 group.add(guitarBody);
                 animatedProps.theaterProps.push(guitarBody);
 
-                // Platea sedute
                 for (let r = 0; r < 2; r++) {
                     const row = new THREE.Mesh(
                         new THREE.BoxGeometry(w - 1.6, 0.5, 0.48),
@@ -797,7 +656,6 @@
                 attachProgrammedNfcStamp(roomCfg, group, [-0.35, 0.49, -d / 2 + 1.38]);
 
             } else if (id === 'linguistico') {
-                // LIM interattiva
                 const lim = new THREE.Mesh(
                     new THREE.BoxGeometry(2.1, 1.2, 0.1),
                     new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45 })
@@ -806,7 +664,6 @@
                 group.add(lim);
                 animatedProps.limScreens.push(lim);
 
-                // Generatore bandiere UK, Francia ed eTwinning
                 const createFlagMesh = (type) => {
                     const fc = document.createElement('canvas');
                     fc.width = 160;
@@ -889,7 +746,6 @@
                 attachProgrammedNfcStamp(roomCfg, group, [0.75, 0.83, 0.35]);
 
             } else if (id === 'palestra') {
-                // Canestro + Pallone animato
                 const backboard = new THREE.Mesh(
                     new THREE.BoxGeometry(1.3, 0.85, 0.08),
                     new THREE.MeshStandardMaterial({ color: 0xffffff })
@@ -921,7 +777,6 @@
                 attachProgrammedNfcStamp(roomCfg, group, [-1.3, 0.55, 1.3]);
 
             } else if (id === 'informatica') {
-                // Schermo TEC & Coding (2° Piano)
                 const tecCanvas = document.createElement('canvas');
                 tecCanvas.width = 512;
                 tecCanvas.height = 256;
@@ -950,7 +805,7 @@
                 group.add(screen);
                 animatedProps.limScreens.push(screen);
 
-                // Tavolo TEC con Stampante 3D animata
+                // Tavolo + Stampante 3D
                 const printerTable = new THREE.Mesh(
                     new THREE.BoxGeometry(1.3, 0.76, 0.8),
                     new THREE.MeshStandardMaterial({ color: 0xf8fafc })
@@ -997,7 +852,7 @@
                 group.add(printer3D);
                 animatedProps.printHead = printHead;
 
-                // Postazioni PC / TEC
+                // Postazioni TEC
                 [0.2, 1.45].forEach((tx) => {
                     const tecDesk = new THREE.Mesh(
                         new THREE.BoxGeometry(1.0, 0.76, 0.72),
@@ -1013,7 +868,7 @@
                     group.add(tecDesk, monitor);
                 });
 
-                // Mini-Robot animato sul pavimento
+                // Mini-Robot animato
                 const robotGroup = new THREE.Group();
                 const robotBody = new THREE.Mesh(
                     new THREE.BoxGeometry(0.4, 0.22, 0.4),
@@ -1047,12 +902,11 @@
         }
 
         // =========================================================================
-        // 6A. COSTRUZIONE AMBIENTE ESTERNO ALBERATO & GIARDINO SCUOLA
+        // 6. AMBIENTE ESTERNO ALBERATO & GIARDINO SCUOLA
         // =========================================================================
         function buildExteriorEnvironment() {
             const exteriorGroup = new THREE.Group();
 
-            // Prato verde ampio circostante
             const lawnMesh = new THREE.Mesh(
                 new THREE.BoxGeometry(46, 0.24, 38),
                 new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.85 })
@@ -1061,7 +915,6 @@
             lawnMesh.receiveShadow = true;
             exteriorGroup.add(lawnMesh);
 
-            // Cortile pavimentato e viale d'ingresso frontale (Porte 1 & 2)
             const frontPlaza = new THREE.Mesh(
                 new THREE.BoxGeometry(22, 0.12, 8.5),
                 new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 })
@@ -1070,7 +923,6 @@
             frontPlaza.receiveShadow = true;
             exteriorGroup.add(frontPlaza);
 
-            // Vialetto pedonale che conduce all'ingresso principale (x = 2.2)
             const walkway = new THREE.Mesh(
                 new THREE.BoxGeometry(3.2, 0.14, 7.5),
                 new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.65 })
@@ -1079,7 +931,6 @@
             walkway.receiveShadow = true;
             exteriorGroup.add(walkway);
 
-            // Muretto di recinzione perimetrale + pilastri cancello
             const wallMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
             const leftFence = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.95, 0.35), wallMat);
             leftFence.position.set(-4.8, 0.22, 10.2);
@@ -1090,7 +941,6 @@
             rightFence.castShadow = true;
             exteriorGroup.add(leftFence, rightFence);
 
-            // Pilastri e insegna ingresso esterno
             [0.5, 3.9].forEach((px) => {
                 const pillar = new THREE.Mesh(
                     new THREE.BoxGeometry(0.55, 1.85, 0.55),
@@ -1122,7 +972,6 @@
             archSign.position.set(2.2, 1.75, 10.2);
             exteriorGroup.add(archSign);
 
-            // Alberi del parco scolastico
             const treePositions = [
                 [-11.5, -4.5, 1.15],
                 [-12.2, 1.0, 1.3],
@@ -1176,7 +1025,6 @@
                 exteriorGroup.add(treeGroup);
             });
 
-            // Panchine nel cortile alberato e lampioni
             [
                 [-0.4, 5.6],
                 [4.8, 5.6]
@@ -1207,7 +1055,6 @@
                 exteriorGroup.add(bench, lampPole, lampGlobe);
             });
 
-            // Cespugli fioriti lungo l'ingresso
             [-1.8, -0.3, 4.7, 6.4].forEach((sx, i) => {
                 const shrub = new THREE.Mesh(
                     new THREE.SphereGeometry(0.42, 10, 10),
@@ -1223,7 +1070,109 @@
         }
 
         // =========================================================================
-        // 6B. VISITATORI E STUDENTI CHE PASSEGGIANO NEI CORRIDOI E NELL'INGRESSO
+        // 6B. SCALA ARCHITETTONICA A DUE RAMPE TRA PIANO TERRA E SECONDO PIANO
+        // =========================================================================
+        function buildConnectingStaircase() {
+            staircaseGroup = new THREE.Group();
+
+            const stepMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+            const nosingMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 });
+            const railMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.3 });
+            const glassMat = new THREE.MeshStandardMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.28,
+                roughness: 0.2
+            });
+
+            // 1. Prima rampa: da Piano Terra (y = 0.08, z = -0.3) a Pianerottolo intermedio (y = 2.9, z = -3.3)
+            const stepsFlight1 = 12;
+            for (let i = 0; i < stepsFlight1; i++) {
+                const t = i / stepsFlight1;
+                const sy = 0.08 + t * 2.82;
+                const sz = -0.3 - t * 3.0;
+
+                const tread = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.14, 0.28), stepMat);
+                tread.position.set(7.75, sy + 0.07, sz);
+                tread.castShadow = true;
+                tread.receiveShadow = true;
+
+                const nosing = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.04, 0.04), nosingMat);
+                nosing.position.set(7.75, sy + 0.14, sz + 0.13);
+
+                staircaseGroup.add(tread, nosing);
+            }
+
+            // Pianerottolo intermedio (1° Piano)
+            const midLanding = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.2, 1.3), stepMat);
+            midLanding.position.set(8.35, 2.85, -3.7);
+            midLanding.castShadow = true;
+            midLanding.receiveShadow = true;
+            staircaseGroup.add(midLanding);
+
+            // 2. Seconda rampa: da Pianerottolo intermedio (y = 2.9, z = -3.1) a Sbarco 2° Piano (y = 5.68, z = -0.5)
+            const stepsFlight2 = 12;
+            for (let i = 0; i < stepsFlight2; i++) {
+                const t = i / stepsFlight2;
+                const sy = 2.9 + t * 2.78;
+                const sz = -3.0 + t * 2.5;
+
+                const tread = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.14, 0.26), stepMat);
+                tread.position.set(8.95, sy + 0.07, sz);
+                tread.castShadow = true;
+                tread.receiveShadow = true;
+
+                const nosing = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.04, 0.04), nosingMat);
+                nosing.position.set(8.95, sy + 0.14, sz - 0.12);
+
+                staircaseGroup.add(tread, nosing);
+            }
+
+            // Pianerottolo di sbarco superiore collegato al 2° Piano (Lab. Informatico)
+            const topLanding = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.22, 1.4), stepMat);
+            topLanding.position.set(8.35, 5.68, -0.35);
+            topLanding.castShadow = true;
+            topLanding.receiveShadow = true;
+            staircaseGroup.add(topLanding);
+
+            // Corrimano metallici laterali e vetrate vano scala
+            const rail1 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 4.15, 10), railMat);
+            rail1.position.set(7.25, 2.25, -1.8);
+            rail1.rotation.x = Math.atan2(3.0, 2.82);
+
+            const rail2 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 3.85, 10), railMat);
+            rail2.position.set(9.45, 5.05, -1.75);
+            rail2.rotation.x = -Math.atan2(2.5, 2.78);
+
+            const glassSide = new THREE.Mesh(new THREE.BoxGeometry(0.08, 6.2, 4.4), glassMat);
+            glassSide.position.set(9.55, 3.1, -2.0);
+
+            // Cartello indicatore "SCALA PER 2° PIANO • LAB. INFORMATICO"
+            const signCanvas = document.createElement('canvas');
+            signCanvas.width = 320;
+            signCanvas.height = 96;
+            const sctx = signCanvas.getContext('2d');
+            sctx.fillStyle = '#059669';
+            sctx.fillRect(0, 0, 320, 96);
+            sctx.fillStyle = '#ffffff';
+            sctx.font = '800 22px Inter, sans-serif';
+            sctx.textAlign = 'center';
+            sctx.fillText('⬆️ SCALA 2° PIANO', 160, 42);
+            sctx.font = '700 18px Inter, sans-serif';
+            sctx.fillText('LAB. INFORMATICO', 160, 72);
+
+            const stairSign = new THREE.Mesh(
+                new THREE.BoxGeometry(1.35, 0.42, 0.06),
+                new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(signCanvas) })
+            );
+            stairSign.position.set(7.75, 2.25, 0.15);
+
+            staircaseGroup.add(rail1, rail2, glassSide, stairSign);
+            scene.add(staircaseGroup);
+        }
+
+        // =========================================================================
+        // 6C. VISITATORI CHE PASSEGGIANO NEI CORRIDOI E SULLE SCALE
         // =========================================================================
         function createWalkerAvatar(shirtColor, pantsColor, hairColor, isChild = false) {
             const person = new THREE.Group();
@@ -1270,20 +1219,14 @@
             person.add(legL, legR, torso, armL, armR, head, hair);
             person.scale.setScalar(scale);
 
-            return {
-                group: person,
-                legL,
-                legR,
-                armL,
-                armR
-            };
+            return { group: person, legL, legR, armL, armR };
         }
 
         function spawnWalkingVisitors() {
             const walkersConfig = [
                 {
                     shirt: 0x0284c7, pants: 0x1e293b, hair: 0x451a03, isChild: false,
-                    floor: 0, baseY: 0.08, speed: 0.22, phase: 0.0,
+                    floor: 0, speed: 0.22, phase: 0.0,
                     waypoints: [
                         new THREE.Vector3(-6.8, 0.08, -0.45),
                         new THREE.Vector3(6.8, 0.08, -0.45)
@@ -1291,7 +1234,7 @@
                 },
                 {
                     shirt: 0xf59e0b, pants: 0x1d4ed8, hair: 0x0f172a, isChild: true,
-                    floor: 0, baseY: 0.08, speed: 0.26, phase: 1.8,
+                    floor: 0, speed: 0.26, phase: 1.8,
                     waypoints: [
                         new THREE.Vector3(6.4, 0.08, -0.25),
                         new THREE.Vector3(-5.8, 0.08, -0.25)
@@ -1299,7 +1242,7 @@
                 },
                 {
                     shirt: 0xe11d48, pants: 0x334155, hair: 0x78350f, isChild: false,
-                    floor: 0, baseY: 0.08, speed: 0.19, phase: 3.1,
+                    floor: 0, speed: 0.19, phase: 3.1,
                     waypoints: [
                         new THREE.Vector3(-3.5, 0.08, -0.62),
                         new THREE.Vector3(5.2, 0.08, -0.62)
@@ -1307,7 +1250,7 @@
                 },
                 {
                     shirt: 0x10b981, pants: 0x1e293b, hair: 0x292524, isChild: false,
-                    floor: 0, baseY: -0.12, speed: 0.20, phase: 0.7,
+                    floor: 0, speed: 0.20, phase: 0.7,
                     waypoints: [
                         new THREE.Vector3(2.0, -0.12, 9.2),
                         new THREE.Vector3(2.0, 0.08, 2.8),
@@ -1316,7 +1259,7 @@
                 },
                 {
                     shirt: 0xa855f7, pants: 0x0f172a, hair: 0x451a03, isChild: true,
-                    floor: 0, baseY: -0.12, speed: 0.20, phase: 0.7,
+                    floor: 0, speed: 0.20, phase: 0.7,
                     waypoints: [
                         new THREE.Vector3(2.45, -0.12, 9.4),
                         new THREE.Vector3(2.45, 0.08, 3.0),
@@ -1325,31 +1268,20 @@
                 },
                 {
                     shirt: 0x0ea5e9, pants: 0x334155, hair: 0x1c1917, isChild: false,
-                    floor: 0, baseY: 0.08, speed: 0.24, phase: 2.3,
+                    floor: 0, speed: 0.24, phase: 2.3,
                     waypoints: [
                         new THREE.Vector3(-5.4, 0.08, 1.4),
                         new THREE.Vector3(-5.4, 0.08, -0.45),
                         new THREE.Vector3(-1.2, 0.08, -0.45)
                     ]
                 },
-                // 6. Studente che sale lungo la scala verso il 2° Piano (Laboratorio Informatico)
-                {
-                    shirt: 0x06b6d4, pants: 0x0f172a, hair: 0x451a03, isChild: true,
-                    floor: 1, baseY: 0.08, speed: 0.16, phase: 0.4,
-                    waypoints: [
-                        new THREE.Vector3(7.93, 0.08, 1.1),
-                        new THREE.Vector3(7.93, 2.88, -0.9),
-                        new THREE.Vector3(8.97, 2.95, -0.9),
-                        new THREE.Vector3(8.97, 5.75, 0.75)
-                    ]
-                },
-                // 7. Studente al 2° Piano davanti al Laboratorio Informatico
+                // Studente al 2° Piano davanti al Laboratorio Informatico
                 {
                     shirt: 0x16a34a, pants: 0x1e293b, hair: 0x0f172a, isChild: true,
-                    floor: 2, baseY: 5.8, speed: 0.28, phase: 1.1,
+                    floor: 2, speed: 0.28, phase: 1.1,
                     waypoints: [
-                        new THREE.Vector3(3.4, 5.8, -0.2),
-                        new THREE.Vector3(8.4, 5.8, -0.2)
+                        new THREE.Vector3(3.6, 5.8, -0.1),
+                        new THREE.Vector3(8.2, 5.8, -0.1)
                     ]
                 }
             ];
@@ -1363,56 +1295,67 @@
                     ...avatar,
                     waypoints: cfg.waypoints,
                     floor: cfg.floor,
-                    baseY: cfg.baseY,
                     speed: cfg.speed,
                     phase: cfg.phase
                 });
             });
+
+            // Visitatore che sale e scende lungo la scala tra Piano Terra e 2° Piano
+            const stairPerson = createWalkerAvatar(0x2563eb, 0x0f172a, 0x451a03, false);
+            scene.add(stairPerson.group);
+            animatedProps.stairWalker = {
+                ...stairPerson,
+                waypoints: [
+                    new THREE.Vector3(7.75, 0.14, -0.2),
+                    new THREE.Vector3(7.75, 2.95, -3.5),
+                    new THREE.Vector3(8.95, 2.95, -3.5),
+                    new THREE.Vector3(8.95, 5.8, -0.35)
+                ]
+            };
         }
 
         // =========================================================================
-        // 7. INIZIALIZZAZIONE SCENA 3D CON IMPRONTA PLANIMETRICA FEDELE
+        // 7. INIZIALIZZAZIONE SCENA 3D
         // =========================================================================
         function initScene() {
             const canvas = document.getElementById('school-canvas');
             scene = new THREE.Scene();
-            scene.fog = new THREE.FogExp2(0xe0f2fe, 0.0085);
+            scene.fog = new THREE.FogExp2(0xe0f2fe, 0.008);
 
-            camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 160);
 
-            renderer = new THREE.WebGLRenderer({
-                canvas,
-                antialias: true,
-                alpha: true,
-                powerPreference: 'high-performance'
-            });
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.06;
+            renderer.toneMappingExposure = 1.05;
 
             raycaster = new THREE.Raycaster();
             mouse = new THREE.Vector2();
 
-            const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x86efac, 0.68);
+            const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x86efac, 0.55);
             scene.add(hemiLight);
 
-            const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.92);
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
             dirLight.position.set(16, 26, 18);
             dirLight.castShadow = true;
-            dirLight.shadow.mapSize.width = 1536;
-            dirLight.shadow.mapSize.height = 1536;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.left = -22;
+            dirLight.shadow.camera.right = 22;
+            dirLight.shadow.camera.top = 22;
+            dirLight.shadow.camera.bottom = -22;
             dirLight.shadow.bias = -0.0005;
-            dirLight.shadow.camera.left = -20;
-            dirLight.shadow.camera.right = 20;
-            dirLight.shadow.camera.top = 20;
-            dirLight.shadow.camera.bottom = -20;
             scene.add(dirLight);
 
             buildExteriorEnvironment();
 
+            // Basamento corpo principale Piano Terra
             const mainWingBase = new THREE.Mesh(
                 new THREE.BoxGeometry(16.8, 0.32, 7.8),
                 new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.75 })
@@ -1421,6 +1364,7 @@
             mainWingBase.receiveShadow = true;
             scene.add(mainWingBase);
 
+            // Basamento blocco Palestra Sud-Ovest
             const gymWingBase = new THREE.Mesh(
                 new THREE.BoxGeometry(5.2, 0.32, 6.0),
                 new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.75 })
@@ -1429,41 +1373,44 @@
             gymWingBase.receiveShadow = true;
             scene.add(gymWingBase);
 
+            // Corridoio centrale Piano Terra
             const corridorFloor = new THREE.Mesh(
-                new THREE.BoxGeometry(16.2, 0.08, 1.15),
-                new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45 })
+                new THREE.BoxGeometry(15.6, 0.08, 1.15),
+                new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.5 })
             );
-            corridorFloor.position.set(0.5, 0.04, -0.45);
+            corridorFloor.position.set(0.2, 0.04, -0.45);
             corridorFloor.receiveShadow = true;
             scene.add(corridorFloor);
 
+            // Volume trasparente 1° Piano intermedio (attraversato dalla scala)
             const firstFloorShell = new THREE.Mesh(
-                new THREE.BoxGeometry(11.2, 2.5, 6.6),
+                new THREE.BoxGeometry(10.2, 2.5, 6.4),
                 new THREE.MeshStandardMaterial({
                     color: 0xe2e8f0,
                     transparent: true,
                     opacity: 0.22,
-                    roughness: 0.4,
-                    depthWrite: false
+                    depthWrite: false,
+                    roughness: 0.5
                 })
             );
-            firstFloorShell.position.set(2.4, 4.15, -0.8);
+            firstFloorShell.position.set(1.8, 4.15, -0.8);
             scene.add(firstFloorShell);
 
+            // Soletta 2° Piano (ospita esclusivamente il Lab. Informatico)
             secondFloorDeck = new THREE.Group();
             const deckSlab = new THREE.Mesh(
-                new THREE.BoxGeometry(7.2, 0.22, 4.8),
-                new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.55 })
+                new THREE.BoxGeometry(6.6, 0.22, 4.8),
+                new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6 })
             );
-            deckSlab.position.set(6.3, 5.68, -1.8);
+            deckSlab.position.set(6.2, 5.68, -1.8);
             deckSlab.receiveShadow = true;
             secondFloorDeck.add(deckSlab);
             scene.add(secondFloorDeck);
 
-            // Scala architettonica completa tra Piano Terra e Piano Superiore
-            staircaseGroup = buildConnectingStaircase();
-            scene.add(staircaseGroup);
+            // Scala architettonica di collegamento PT <-> 2° Piano
+            buildConnectingStaircase();
 
+            // Creazione delle 5 aule
             ROOMS_CONFIG.forEach((roomCfg) => {
                 const group = new THREE.Group();
                 group.position.set(roomCfg.pos[0], roomCfg.pos[1], roomCfg.pos[2]);
@@ -1484,9 +1431,9 @@
                 const wallMat = new THREE.MeshStandardMaterial({
                     color: 0xffffff,
                     transparent: true,
-                    opacity: 0.30,
-                    roughness: 0.25,
-                    depthWrite: false
+                    opacity: 0.3,
+                    depthWrite: false,
+                    roughness: 0.3
                 });
 
                 const backWall = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.12), wallMat);
@@ -1529,13 +1476,12 @@
             });
 
             spawnWalkingVisitors();
-
             setupEventListeners();
             renderPassportGrid();
         }
 
         // =========================================================================
-        // 8. INTERAZIONE RAYCASTER (CLICK/TOCCO SU AULA O TIMBRO NFC)
+        // 8. INTERAZIONE RAYCASTER E GESTIONE TIMBRI NFC
         // =========================================================================
         function handleSceneTap(clientX, clientY) {
             mouse.x = (clientX / window.innerWidth) * 2 - 1;
@@ -1685,7 +1631,7 @@
         }
 
         // =========================================================================
-        // 9. EVENT LISTENERS (MOUSE, TOUCH, PULSANTI UI & WEB NFC)
+        // 9. EVENT LISTENERS (MOUSE, TOUCH, UI & WEB NFC)
         // =========================================================================
         function setupEventListeners() {
             const canvas = document.getElementById('school-canvas');
@@ -1824,14 +1770,14 @@
             document.getElementById('btn-copy-nfc').addEventListener('click', () => {
                 if (!selectedRoomId) return;
                 const payload = programmedNfcStamps[selectedRoomId];
-                const textToCopy = `${payload.ndefText} | ${payload.uri}`;
+                const textToCopy = payload.uri;
                 const tempInput = document.createElement('textarea');
                 tempInput.value = textToCopy;
                 document.body.appendChild(tempInput);
                 tempInput.select();
                 document.execCommand('copy');
                 document.body.removeChild(tempInput);
-                showToast('📋 Payload NDEF del Tag NFC copiato negli appunti!');
+                showToast('📋 Link Tag NFC copiato negli appunti!');
             });
 
             document.getElementById('btn-open-passport').addEventListener('click', () => {
@@ -1886,13 +1832,13 @@
         }
 
         // =========================================================================
-        // 10. LOOP DI ANIMAZIONE 3D
+        // 10. LOOP DI ANIMAZIONE 3D FLUIDO
         // =========================================================================
         function animate() {
             requestAnimationFrame(animate);
             const dt = Math.min(clock.getDelta(), 0.05);
-            const elapsed = clock.elapsedTime;
-            const smoothFactor = 1 - Math.exp(-8.5 * dt);
+            const elapsed = clock.getElapsedTime();
+            const smoothFactor = 1 - Math.exp(-7.5 * dt);
 
             cameraState.theta += (cameraState.targetTheta - cameraState.theta) * smoothFactor;
             cameraState.phi += (cameraState.targetPhi - cameraState.phi) * smoothFactor;
@@ -1913,8 +1859,8 @@
                 secondFloorDeck.position.y += (explodedOffset - secondFloorDeck.position.y) * smoothFactor;
             }
             if (staircaseGroup) {
-                const targetStairScaleY = 1 + explodedOffset / 5.75;
-                staircaseGroup.scale.y += (targetStairScaleY - staircaseGroup.scale.y) * smoothFactor;
+                const targetScaleY = isExploded ? 1.44 : 1.0;
+                staircaseGroup.scale.y += (targetScaleY - staircaseGroup.scale.y) * smoothFactor;
             }
 
             animatedProps.limScreens.forEach((scr, idx) => {
@@ -1953,6 +1899,7 @@
                 crown.rotation.x = Math.cos(elapsed * 1.1 + idx * 0.7) * 0.025;
             });
 
+            // Animazione visitatori nei corridoi
             animatedProps.visitors.forEach((v, idx) => {
                 const pts = v.waypoints;
                 if (pts.length < 2) return;
@@ -1972,9 +1919,7 @@
                 const currX = pA.x + (pB.x - pA.x) * localT;
                 const currZ = pA.z + (pB.z - pA.z) * localT;
                 const basePathY = pA.y + (pB.y - pA.y) * localT;
-                const floorLift = v.floor === 2
-                    ? explodedOffset
-                    : (v.floor === 1 ? (basePathY / 5.75) * explodedOffset : 0);
+                const floorLift = v.floor === 2 ? explodedOffset : 0;
 
                 const stepSwing = Math.sin(elapsed * 8.5 + idx * 1.7) * 0.45;
                 const bob = Math.abs(Math.sin(elapsed * 8.5 + idx * 1.7)) * 0.035;
@@ -1993,12 +1938,72 @@
                 }
             });
 
+            // Animazione persona sulle scale
+            if (animatedProps.stairWalker) {
+                const sw = animatedProps.stairWalker;
+                const pts = sw.waypoints;
+                const rawCycle = (elapsed * 0.16) % 2;
+                const forward = rawCycle <= 1;
+                const tTotal = forward ? rawCycle : 2 - rawCycle;
+                const segCount = pts.length - 1;
+                const scaled = tTotal * segCount;
+                const segIdx = Math.min(segCount - 1, Math.floor(scaled));
+                const localT = scaled - segIdx;
+
+                const pA = pts[segIdx];
+                const pB = pts[segIdx + 1];
+                const scaleLift = isExploded ? 1.44 : 1.0;
+
+                const currX = pA.x + (pB.x - pA.x) * localT;
+                const currY = (pA.y + (pB.y - pA.y) * localT) * scaleLift;
+                const currZ = pA.z + (pB.z - pA.z) * localT;
+
+                const stepSwing = Math.sin(elapsed * 9.0) * 0.48;
+                sw.legL.rotation.x = stepSwing;
+                sw.legR.rotation.x = -stepSwing;
+                sw.armL.rotation.x = -stepSwing * 0.65;
+                sw.armR.rotation.x = stepSwing * 0.65;
+                sw.group.position.set(currX, currY, currZ);
+
+                const dirX = forward ? (pB.x - pA.x) : (pA.x - pB.x);
+                const dirZ = forward ? (pB.z - pA.z) : (pA.z - pB.z);
+                if (Math.hypot(dirX, dirZ) > 0.001) {
+                    sw.group.rotation.y = Math.atan2(dirX, dirZ);
+                }
+            }
+
             renderer.render(scene, camera);
+        }
+
+        // =========================================================================
+        // 11. LETTURA AUTOMATICA PARAMETRO ?stamp=... DA TAG NFC REALE
+        // =========================================================================
+        function checkNfcUrlParameter() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const stampParam = params.get('stamp');
+                if (!stampParam) return;
+
+                const matchedRoom = ROOMS_CONFIG.find(
+                    (r) => r.id.toLowerCase() === stampParam.trim().toLowerCase()
+                );
+                if (matchedRoom) {
+                    const welcomeOverlay = document.getElementById('welcome-overlay');
+                    if (welcomeOverlay) {
+                        welcomeOverlay.classList.add('hidden', 'opacity-0', 'pointer-events-none');
+                    }
+                    selectRoom(matchedRoom.id);
+                    stampRoomNfc(matchedRoom.id);
+                }
+            } catch (err) {
+                console.warn('Errore lettura parametro URL NFC:', err);
+            }
         }
 
         window.onload = function () {
             initScene();
             animate();
+            checkNfcUrlParameter();
         };
     </script>
 </body>
