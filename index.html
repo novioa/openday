@@ -125,7 +125,7 @@
                 </button>
                 <button id="btn-open-passport" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-lg transition active:scale-95 flex items-center gap-1.5">
                     <span>📡</span>
-                    <span>Passaporto NFC (<span id="stamp-counter">0</span>/5)</span>
+                    <span>Passaporto NFC (<span id="stamp-counter">0</span>/6)</span>
                 </button>
             </div>
         </header>
@@ -144,6 +144,9 @@
                 </button>
                 <button data-room="palestra" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-orange-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
                     🏀 Palestra (PT)
+                </button>
+                <button data-room="umanistico" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-violet-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
+                    📚 Lab. Umanistico (PT)
                 </button>
                 <button data-room="informatica" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-emerald-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
                     🤖 Lab. Informatico (2° Piano)
@@ -221,7 +224,7 @@
                         <span class="text-2xl">🛂</span>
                         <div>
                             <h3 class="text-lg font-extrabold text-slate-900">Passaporto Open Day NFC</h3>
-                            <p class="text-xs text-slate-500">Raccogli tutti i 5 timbri avvicinando lo smartphone ai Tag NFC</p>
+                            <p class="text-xs text-slate-500">Raccogli tutti i 6 timbri avvicinando lo smartphone ai Tag NFC</p>
                         </div>
                     </div>
                     <button id="btn-close-passport" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
@@ -234,7 +237,7 @@
                 <div id="passport-complete-banner" class="hidden mt-4 p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-center shadow-lg">
                     <p class="font-extrabold text-sm sm:text-base">🎉 Percorso Open Day Completato!</p>
                     <p class="text-xs text-emerald-50 mt-0.5">
-                        Hai apposto tutti e 5 i timbri NFC programmati dell'I.C. "Novio Atellano"!
+                        Hai apposto tutti e 6 i timbri NFC programmati dell'I.C. "Novio Atellano"!
                     </p>
                 </div>
 
@@ -337,6 +340,25 @@
                     title: 'TIMBRO PALESTRA',
                     ndefText: 'IC_NOVIO_ATELLANO|PALESTRA|TOKEN:NA26-PLS-62B8',
                     uri: 'https://novioa.github.io/openday/?stamp=palestra&token=NA26-PLS-62B8'
+                }
+            },
+            {
+                id: 'umanistico',
+                name: 'Laboratorio Umanistico',
+                floor: 0,
+                floorLabel: 'Piano Terra • Ala Nord-Ovest',
+                pos: [-3.6, 0, -2.5],
+                size: [4.2, 2.5, 3.2],
+                color: 0xf3e8ff,
+                accentColor: '#7c3aed',
+                description: 'Laboratorio al Piano Terra dedicato a Lettere, Storia, Geografia e cultura classica con librerie, tavoli di lettura, mappamondo e pergamene.',
+                symbols: ['📚 Biblioteca & Classici', '🌍 Mappamondo Storico', '📜 Pergamene & Letteratura', '✍️ Postazione Lettura'],
+                nfc: {
+                    uid: '04:84:NA:06:2F',
+                    token: 'NA26-UMN-47K3',
+                    title: 'TIMBRO UMANISTICO (PT)',
+                    ndefText: 'IC_NOVIO_ATELLANO|PIANO_TERRA|UMANISTICO|TOKEN:NA26-UMN-47K3',
+                    uri: 'https://novioa.github.io/openday/?stamp=umanistico&token=NA26-UMN-47K3'
                 }
             },
             {
@@ -787,6 +809,83 @@
 
                 group.add(backboard, rim, ball, bench);
                 attachProgrammedNfcStamp(roomCfg, group, [-1.3, 0.55, 1.3]);
+
+            } else if (id === 'umanistico') {
+                // Lavagna / pannello letterario-storico sul fondo
+                const humCanvas = document.createElement('canvas');
+                humCanvas.width = 512;
+                humCanvas.height = 256;
+                const hctx = humCanvas.getContext('2d');
+                hctx.fillStyle = '#3b0764';
+                hctx.fillRect(0, 0, 512, 256);
+                hctx.strokeStyle = '#e9d5ff';
+                hctx.lineWidth = 6;
+                hctx.strokeRect(10, 10, 492, 236);
+                hctx.fillStyle = '#f3e8ff';
+                hctx.font = 'bold 36px Inter, sans-serif';
+                hctx.fillText('PIANO TERRA • LAB. UMANISTICO', 28, 86);
+                hctx.fillStyle = '#ddd6fe';
+                hctx.font = '23px Inter, sans-serif';
+                hctx.fillText('Lettere • Storia • Geografia • Classici', 28, 146);
+
+                const humBoard = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.5, 1.2, 0.09),
+                    new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(humCanvas), roughness: 0.45 })
+                );
+                humBoard.position.set(0, 1.48, -d / 2 + 0.14);
+                group.add(humBoard);
+
+                // Libreria con volumi colorati lungo la parete sinistra
+                const bookshelf = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.45, 1.75, 1.6),
+                    new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.65 })
+                );
+                bookshelf.position.set(-w / 2 + 0.35, 0.95, 0.1);
+                bookshelf.castShadow = true;
+                group.add(bookshelf);
+
+                const bookColors = [0xdc2626, 0x2563eb, 0x16a34a, 0xd97706, 0x9333ea];
+                for (let shelfY of [0.55, 1.05, 1.52]) {
+                    bookColors.forEach((bCol, bIdx) => {
+                        const book = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.24, 0.32, 0.16),
+                            new THREE.MeshStandardMaterial({ color: bCol, roughness: 0.5 })
+                        );
+                        book.position.set(-w / 2 + 0.35, shelfY, -0.45 + bIdx * 0.27);
+                        group.add(book);
+                    });
+                }
+
+                // Tavolo di studio con pergamena/libro aperto e mappamondo
+                const studyTable = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.75, 0.74, 0.85),
+                    new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.55 })
+                );
+                studyTable.position.set(0.25, 0.44, 0.45);
+                studyTable.castShadow = true;
+                group.add(studyTable);
+
+                const openBook = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.48, 0.05, 0.34),
+                    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 })
+                );
+                openBook.position.set(-0.2, 0.83, 0.45);
+                group.add(openBook);
+
+                const globeStand = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.04, 0.14, 0.24, 12),
+                    new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.4 })
+                );
+                globeStand.position.set(0.75, 0.92, 0.45);
+
+                const globeSphere = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.21, 16, 16),
+                    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 })
+                );
+                globeSphere.position.set(0.75, 1.22, 0.45);
+                group.add(globeStand, globeSphere);
+
+                attachProgrammedNfcStamp(roomCfg, group, [0.25, 0.81, 0.45]);
 
             } else if (id === 'informatica') {
                 const tecCanvas = document.createElement('canvas');
@@ -1552,7 +1651,7 @@
             if (alreadyHad) {
                 showToast(`📡 Tag NFC "${roomCfg.nfc.title}" [${roomCfg.nfc.token}] già registrato (${sourceLabel}).`);
             } else {
-                showToast(`✅ Timbro NFC apposto: ${roomCfg.nfc.title} [${roomCfg.nfc.token}] (${collectedStamps.size}/5)!`);
+                showToast(`✅ Timbro NFC apposto: ${roomCfg.nfc.title} [${roomCfg.nfc.token}] (${collectedStamps.size}/6)!`);
             }
         }
 
@@ -1941,7 +2040,8 @@
 
             const explodedOffset = isExploded ? 2.6 : 0;
             Object.values(roomGroups).forEach((grp) => {
-                const targetY = grp.userData.baseY + (grp.userData.floor === 2 ? explodedOffset : 0);
+                const liftFactor = grp.userData.floor === 2 ? 1.0 : 0;
+                const targetY = grp.userData.baseY + explodedOffset * liftFactor;
                 grp.position.y += (targetY - grp.position.y) * 0.08;
             });
             if (secondFloorDeck) {
