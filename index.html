@@ -1202,6 +1202,40 @@
             stairwell.position.set(7.8, 4.1, -2.5);
             scene.add(stairwell);
 
+            // Scale 3D con gradini e corrimano per salire verso il 1° e 2° piano
+            const stairsGroup = new THREE.Group();
+            const stepMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.65 });
+            const railMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.4, roughness: 0.4 });
+            const numSteps = 22;
+            const totalHeight = 5.75;
+            const totalRun = 4.4;
+
+            for (let s = 0; s < numSteps; s++) {
+                const t = (s + 0.5) / numSteps;
+                const stepY = t * totalHeight;
+                const stepZ = 1.4 - t * totalRun;
+                const stepMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.25, 0.14, 0.28),
+                    stepMat
+                );
+                stepMesh.position.set(7.8, stepY, stepZ);
+                stepMesh.castShadow = true;
+                stepMesh.receiveShadow = true;
+                stairsGroup.add(stepMesh);
+            }
+
+            [-0.58, 0.58].forEach((offsetX) => {
+                const railLength = Math.hypot(totalRun, totalHeight);
+                const rail = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.03, 0.03, railLength, 8),
+                    railMat
+                );
+                rail.position.set(7.8 + offsetX, totalHeight / 2 + 0.48, 1.4 - totalRun / 2);
+                rail.rotation.x = Math.atan2(totalRun, totalHeight);
+                stairsGroup.add(rail);
+            });
+            scene.add(stairsGroup);
+
             ROOMS_CONFIG.forEach((roomCfg) => {
                 const group = new THREE.Group();
                 group.position.set(roomCfg.pos[0], roomCfg.pos[1], roomCfg.pos[2]);
@@ -1280,28 +1314,44 @@
         // =========================================================================
         function checkNtagUrlParam() {
             const params = new URLSearchParams(window.location.search);
+            const roomParam = (params.get('room') || params.get('stamp') || '').trim().toLowerCase();
             const pinParam = (params.get('pin') || params.get('nfcPin') || '').trim();
-            const stampId = (params.get('stamp') || '').trim();
-            if (!pinParam && !stampId) return;
+            if (!roomParam && !pinParam) return;
 
-            const room = ROOMS_CONFIG.find((r) => {
-                if (pinParam && stampId) return r.id === stampId && r.nfcPin === pinParam;
-                if (pinParam) return r.nfcPin === pinParam;
-                return false;
+            // Cerca prima l'aula univoca tramite parametro room (supporta anche alias 'informatica')
+            let room = ROOMS_CONFIG.find((r) => {
+                const normId = r.id.toLowerCase();
+                if (roomParam === 'informatica' && normId === 'informatica') return true;
+                return normId === roomParam;
             });
+
+            // Se room non è indicato ma c'è un PIN, cerca l'aula corrispondente al PIN
+            if (!room && pinParam) {
+                room = ROOMS_CONFIG.find((r) => r.nfcPin === pinParam);
+            }
 
             if (room) {
                 const welcome = document.getElementById('welcome-overlay');
-                welcome.classList.add('hidden');
+                if (welcome) {
+                    welcome.classList.add('hidden');
+                }
                 selectRoom(room.id);
-                stampRoomNtag(room.id, 'TAG NFC');
+
+                if (pinParam && room.nfcPin === pinParam) {
+                    stampRoomNtag(room.id, 'TAG NFC');
+                } else if (pinParam) {
+                    playNfcBeep(false);
+                    showToast(`❌ PIN non valido per ${room.name}.`);
+                }
             } else if (pinParam) {
                 playNfcBeep(false);
                 showToast('❌ PIN del Tag NFC non riconosciuto.');
             }
 
+            // Ripulisce i parametri query dall'URL mantenendo percorso pulito
             if (window.history && window.history.replaceState) {
-                window.history.replaceState({}, document.title, window.location.pathname);
+                const cleanUrl = window.location.origin + window.location.pathname;
+                window.history.replaceState({}, document.title, cleanUrl);
             }
         }
 
