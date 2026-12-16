@@ -4,10 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Open Day 3D - I.C. Novio Atellano di Frattaminore</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Three.js & Tone.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <style>
@@ -22,6 +25,7 @@
             width: 100%;
             height: 100%;
             touch-action: none;
+            filter: brightness(1) contrast(1.06) saturate(1.14);
         }
         .custom-scroll::-webkit-scrollbar {
             width: 5px;
@@ -31,9 +35,26 @@
             background: rgba(148, 163, 184, 0.5);
             border-radius: 9999px;
         }
+        @keyframes stampPop {
+            0% {
+                opacity: 0;
+                transform: scale(1.65) rotate(-18deg);
+            }
+            65% {
+                opacity: 1;
+                transform: scale(0.94) rotate(-6deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(-8deg);
+            }
+        }
+        .stamp-pop-anim {
+            animation: stampPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
     </style>
 </head>
-<body class="bg-gradient-to-br from-sky-300 via-sky-200 to-emerald-100 text-slate-900 h-screen w-screen overflow-hidden">
+<body class="bg-gradient-to-br from-sky-200 via-sky-100 to-emerald-50 text-slate-800 h-screen w-screen overflow-hidden">
 
     <!-- SCHERMATA INIZIALE CON LOCANDINA OPEN DAY -->
     <div id="welcome-overlay" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-900/85 via-sky-950/85 to-slate-900/90 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-6 transition-opacity duration-500 overflow-y-auto">
@@ -83,7 +104,7 @@
 
             <button id="btn-enter-school" class="mt-5 w-full sm:w-auto bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:from-sky-700 hover:to-indigo-700 text-white font-extrabold text-sm sm:text-base px-8 py-3.5 rounded-2xl shadow-xl transition transform hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2">
                 <span>🏫</span>
-                <span>Entra nella Scuola 3D</span>
+                <span>Entra</span>
             </button>
         </div>
     </div>
@@ -94,7 +115,7 @@
 
         <!-- HEADER SUPERIORE -->
         <header class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-            <button id="btn-show-logo" class="pointer-events-auto text-left bg-white/90 hover:bg-white backdrop-blur-md border border-white/70 shadow-lg rounded-2xl px-4 py-2.5 flex items-center gap-3 transition active:scale-95" title="Mostra il logo dell'Istituto">
+            <button id="btn-show-logo" class="pointer-events-auto text-left bg-white/90 hover:bg-white backdrop-blur-md border border-white/70 shadow-lg rounded-2xl px-4 py-2.5 flex items-center gap-3 transition active:scale-95" title="Mostra locandina Open Day">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-pink-500 via-amber-500 to-sky-600 text-white flex items-center justify-center font-black text-base shadow">
                     🎵
                 </div>
@@ -103,7 +124,7 @@
                         I.C. "Novio Atellano" – Frattaminore
                     </h1>
                     <p class="text-[11px] sm:text-xs font-medium text-slate-500">
-                        Open Day 3D • Esterno Alberato &amp; Passaporto NFC
+                        Open Day 3D • 7 Laboratori &amp; Passaporto NFC
                     </p>
                 </div>
             </button>
@@ -111,7 +132,7 @@
             <div class="pointer-events-auto flex items-center gap-2">
                 <button id="btn-toggle-exploded" class="bg-white/90 hover:bg-white text-slate-800 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-lg border border-slate-200/80 transition active:scale-95 flex items-center gap-1.5">
                     <span>🏢</span>
-                    <span id="exploded-label">Esplodi Piani</span>
+                    <span id="exploded-label">Esplodi Aule</span>
                 </button>
                 <button id="btn-reset-camera" class="bg-white/90 hover:bg-white text-slate-800 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-lg border border-slate-200/80 transition active:scale-95">
                     🔄 Vista 3D
@@ -126,35 +147,35 @@
         <!-- BARRA SELEZIONE RAPIDA AULE -->
         <nav class="absolute bottom-3 left-3 right-3 z-20 flex flex-col items-center gap-2 pointer-events-none">
             <div class="pointer-events-auto bg-white/90 backdrop-blur-md border border-white/70 shadow-xl rounded-2xl p-1.5 flex items-center gap-1.5 overflow-x-auto max-w-full custom-scroll">
-                <button data-room="ingresso_arte" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
-                    🎄 Ingresso &amp; Mostra Arte (PT)
+                <button data-room="ingresso" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-amber-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
+                    🎨 Ingresso &amp; Arte (PT)
                 </button>
-                <button data-room="scientifico" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-cyan-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
+                <button data-room="scienze" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-teal-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
                     🔬 Lab. Scientifico (PT)
                 </button>
-                <button data-room="linguistico" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-blue-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
+                <button data-room="lingue" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-blue-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
                     🇬🇧🇫🇷 Lab. Linguistico (PT)
                 </button>
                 <button data-room="teatro" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
                     🎭 Teatro &amp; Orchestra (PT)
                 </button>
-                <button data-room="umanistico" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-violet-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
-                    🌍 Lab. Umanistico (PT)
+                <button data-room="umanistico" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-purple-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
+                    📚 Lab. Umanistico (PT)
                 </button>
                 <button data-room="palestra" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-orange-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
                     🏀 Palestra (PT)
                 </button>
                 <button data-room="informatica" class="room-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-emerald-100 text-slate-700 transition whitespace-nowrap flex items-center gap-1.5">
-                    🤖 Lab. Informatico (2° Piano)
+                    🤖 Lab. Informatico (2° P.)
                 </button>
             </div>
-            <div class="bg-slate-900/75 text-white/90 text-[11px] px-3 py-1 rounded-full backdrop-blur-sm text-center">
-                Tocca un'aula per animarla e leggere il programma • Poggia lo smartphone sul Tag NFC per timbrare
+            <div class="bg-slate-900/75 text-white/90 text-[11px] px-3 py-1 rounded-full backdrop-blur-sm">
+                Tocca un'aula o convalida il <strong>Tag NFC</strong> con il PIN a 4 cifre • Scale verso il 2° Piano
             </div>
         </nav>
 
-        <!-- SCHEDA DETTAGLIO AULA + CONVALIDA TAG NFC -->
-        <aside id="room-card" class="hidden fixed sm:absolute bottom-20 sm:bottom-auto sm:top-20 left-3 sm:left-4 z-30 w-[calc(100%-1.5rem)] sm:w-96 max-h-[62vh] sm:max-h-[calc(100vh-11rem)] overflow-y-auto custom-scroll bg-white/95 backdrop-blur-lg border border-slate-200/80 shadow-2xl rounded-2xl p-4 transition-all">
+        <!-- SCHEDA DETTAGLIO AULA + CONVALIDA PIN / TAG NFC -->
+        <aside id="room-card" class="hidden absolute top-20 left-3 sm:left-4 z-30 w-[calc(100%-1.5rem)] sm:w-96 bg-white/95 backdrop-blur-lg border border-slate-200/80 shadow-2xl rounded-2xl p-4 transition-all">
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <span id="card-floor-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 mb-1">
@@ -169,67 +190,56 @@
                 </button>
             </div>
 
-            <p id="card-program" class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
-                Programma laboratorio.
+            <p id="card-desc" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                Descrizione laboratorio.
             </p>
 
-            <ul id="card-highlights" class="mt-2.5 space-y-1 text-xs font-semibold text-slate-700 bg-slate-50 rounded-xl p-2.5 border border-slate-200/70"></ul>
+            <div class="mt-3">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                    Attività &amp; Strumenti Presenti
+                </p>
+                <div id="card-symbols" class="flex flex-wrap gap-1.5"></div>
+            </div>
 
-            <!-- Convalida Timbro Tramite PIN del Tag NFC -->
-            <div class="mt-3.5 p-3 rounded-xl bg-slate-900 text-slate-100 border border-slate-700">
-                <div class="flex items-center justify-between gap-2">
+            <!-- Box Convalida Tag NFC / PIN 4 Cifre -->
+            <div class="mt-4 p-3 rounded-xl bg-slate-900 text-slate-100 border border-slate-700">
+                <div class="flex items-center justify-between gap-2 mb-2">
                     <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
-                        📡 TAG NFC &amp; PIN
+                        📡 CONVALIDA TIMBRO NFC
                     </span>
                     <span id="nfc-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">
                         DA TIMBRARE
                     </span>
                 </div>
-                <p class="text-[11px] text-slate-300 mt-1.5 leading-snug">
-                    Avvicina il Tag NFC oppure digita il suo <strong>PIN a 4 cifre</strong> per abilitare il timbro.
-                </p>
 
-                <div class="mt-2.5 flex items-center gap-2">
+                <div class="flex items-center gap-2">
                     <input
-                        id="input-pin-code"
+                        id="input-nfc-pin"
                         type="text"
                         inputmode="numeric"
                         maxlength="4"
-                        pattern="[0-9]*"
-                        placeholder="PIN Tag"
-                        aria-label="PIN a 4 cifre del Tag NFC"
-                        class="w-28 bg-slate-800 text-white placeholder-slate-400 border border-slate-600 focus:border-amber-400 focus:outline-none rounded-xl px-3 py-2 text-xs font-mono font-bold tracking-widest text-center"
+                        placeholder="PIN 4 cifre"
+                        class="w-28 bg-slate-800 border border-slate-600 focus:border-sky-400 focus:outline-none rounded-xl px-3 py-2 text-center font-mono font-bold text-sm text-white tracking-widest"
                     />
-                    <button id="btn-validate-pin" type="button" class="flex-1 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-xs py-2 px-3 rounded-xl shadow transition active:scale-95 flex items-center justify-center gap-1.5">
-                        <span>🔓</span>
-                        <span>Verifica &amp; Timbra</span>
+                    <button id="btn-verify-pin" class="flex-1 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow transition active:scale-95">
+                        ✓ Convalida PIN
                     </button>
-                </div>
-
-                <div class="mt-2.5 flex items-center justify-between gap-2">
-                    <button id="btn-prev-room" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition active:scale-95">
-                        ◀ Prec.
-                    </button>
-                    <button id="btn-nfc-reader-card" type="button" class="flex-1 bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 font-bold text-xs py-2 px-3 rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5">
-                        <span>📡</span>
-                        <span>Leggi Tag NFC</span>
-                    </button>
-                    <button id="btn-next-room" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition active:scale-95">
-                        Succ. ▶
+                    <button id="btn-copy-nfc" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs py-2.5 px-3 rounded-xl transition active:scale-95" title="Copia URL Tag NFC">
+                        📋
                     </button>
                 </div>
             </div>
         </aside>
 
-        <!-- MODALE PASSAPORTO UFFICIALE I.C. NOVIO ATELLANO -->
-        <div id="passport-modal" class="hidden fixed inset-0 z-40 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-            <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-5 sm:p-6 border border-slate-200 my-auto">
+        <!-- MODALE PASSAPORTO DIGITALE TIMBRI NFC -->
+        <div id="passport-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-5 sm:p-6 border border-slate-200">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div class="flex items-center gap-2.5">
                         <span class="text-2xl">🛂</span>
                         <div>
-                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Passaporto dell'I.C. "Novio Atellano"</h3>
-                            <p class="text-xs text-slate-500">Completa tutti i 7 laboratori tramite tag NTAG215</p>
+                            <h3 class="text-lg font-extrabold text-slate-900">Passaporto Open Day NFC</h3>
+                            <p class="text-xs text-slate-500">Raccogli tutti i 7 timbri dei laboratori con i Tag NFC</p>
                         </div>
                     </div>
                     <button id="btn-close-passport" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
@@ -237,22 +247,18 @@
                     </button>
                 </div>
 
-                <div id="passport-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4 max-h-64 overflow-y-auto custom-scroll pr-1"></div>
+                <div id="passport-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
 
-                <!-- Messaggio Motivazionale al Completamento di Tutti i Laboratori -->
-                <div id="passport-complete-banner" class="hidden mt-4 p-4 rounded-2xl bg-gradient-to-br from-indigo-600 via-sky-600 to-emerald-600 text-white shadow-xl">
-                    <div class="flex items-center justify-center gap-2 text-base sm:text-lg font-black">
-                        <span>🌟</span>
-                        <span>Passaporto Novio Atellano Completato!</span>
-                    </div>
-                    <p class="text-xs sm:text-sm text-sky-50 mt-2 leading-relaxed text-center">
-                        Hai esplorato ogni laboratorio, ascoltato la musica, osservato la scienza e messo alla prova la tua creatività! All'<strong>I.C. "Novio Atellano"</strong> il tuo talento trova spazio, voce e futuro: <strong>ti aspettiamo per scrivere insieme il prossimo capitolo del tuo percorso!</strong>
+                <div id="passport-complete-banner" class="hidden mt-4 p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-center shadow-lg">
+                    <p class="font-extrabold text-sm sm:text-base">🎉 Passaporto Completo!</p>
+                    <p class="text-xs text-emerald-50 mt-0.5">
+                        Hai visitato e timbrato tutti e 7 i laboratori dell'I.C. "Novio Atellano"!
                     </p>
                 </div>
 
                 <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
                     <button id="btn-web-nfc-scan" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition">
-                        📡 Attiva Lettore NTAG
+                        📡 Scansiona Tag NFC
                     </button>
                     <button id="btn-reset-stamps" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
                         Azzera Timbri
@@ -261,183 +267,298 @@
             </div>
         </div>
 
+        <!-- NUOVA SCHERMATA PASSAPORTO INTERATTIVO COMPLETO (7/7 TIMBRI) -->
+        <div id="interactive-passport-screen" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-slate-950/90 via-indigo-950/90 to-slate-900/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+            <div class="max-w-4xl w-full bg-amber-50 rounded-3xl shadow-2xl border-4 border-amber-300/80 overflow-hidden my-auto">
+                <!-- Intestazione Passaporto -->
+                <div class="bg-gradient-to-r from-indigo-950 via-sky-900 to-indigo-950 text-white px-5 sm:px-8 py-4 sm:py-5 flex flex-wrap items-center justify-between gap-3 border-b-4 border-amber-400">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-400 text-indigo-950 flex items-center justify-center text-2xl font-black shadow-lg">
+                            🛂
+                        </div>
+                        <div>
+                            <p class="text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-amber-300">
+                                Repubblica Italiana • Istituto Comprensivo "Novio Atellano" – Frattaminore
+                            </p>
+                            <h2 class="text-lg sm:text-2xl font-black tracking-tight text-white">
+                                PASSAPORTO UFFICIALE DELL'ESPLORATORE • OPEN DAY
+                            </h2>
+                        </div>
+                    </div>
+                    <button id="btn-close-interactive-passport" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm transition active:scale-95">
+                        ✕ Torna alla Scuola 3D
+                    </button>
+                </div>
+
+                <!-- Corpo a Doppia Pagina Interattiva -->
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <!-- Pagina Sinistra: Certificato & Descrizione Composta -->
+                    <div class="lg:col-span-5 p-5 sm:p-7 bg-gradient-to-b from-amber-50 to-orange-50/70 border-b lg:border-b-0 lg:border-r border-amber-200/90 flex flex-col justify-between">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold border border-emerald-300">
+                                <span>🏆</span>
+                                <span>7 SU 7 LABORATORI CONVALIDATI</span>
+                            </div>
+
+                            <h3 class="mt-3 text-xl sm:text-2xl font-black text-slate-900 leading-tight">
+                                Complimenti, Giovane Esploratore!
+                            </h3>
+
+                            <p class="mt-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                Hai completato con successo l'intero itinerario dell'<strong>Open Day dell'I.C. "Novio Atellano" di Frattaminore</strong>, raccogliendo tutti i <strong>7 timbri digitali NFC</strong> dal Piano Terra al Laboratorio Informatico del Secondo Piano.
+                            </p>
+
+                            <p class="mt-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                Dalla creatività artistica agli esperimenti scientifici, dalle lingue europee alle emozioni del teatro e della musica, fino allo sport, alla cultura umanistica e alla robotica: questo passaporto attesta la tua curiosità e il tuo entusiasmo per la scoperta.
+                            </p>
+
+                            <!-- Scheda Dettaglio Timbro Selezionato -->
+                            <div id="interactive-stamp-detail" class="mt-4 p-3.5 rounded-2xl bg-white/90 border border-amber-300 shadow-sm">
+                                <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700" id="detail-stamp-floor">
+                                    Tocca un timbro a destra per ispezionarlo
+                                </p>
+                                <h4 class="text-sm sm:text-base font-black text-slate-900 mt-0.5" id="detail-stamp-title">
+                                    Esplora i tuoi 7 Visti Ufficiali
+                                </h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed" id="detail-stamp-desc">
+                                    Seleziona uno qualsiasi dei 7 timbri nella pagina accanto per rileggere la descrizione del laboratorio e visualizzare il codice di convalida NFC.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-3 border-t border-amber-200/80 flex items-center justify-between text-[11px] text-slate-600">
+                            <div>
+                                <p class="font-bold text-slate-800">I.C. "Novio Atellano"</p>
+                                <p>Via Sant'Arpino, 25 • Frattaminore</p>
+                            </div>
+                            <div class="px-3 py-1.5 rounded-xl border-2 border-dashed border-rose-500 text-rose-700 font-black text-[10px] uppercase tracking-wider transform -rotate-3 bg-rose-50/70">
+                                VISTO UFFICIALE • 7/7
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pagina Destra: Griglia Interattiva dei 7 Timbri Ufficiali -->
+                    <div class="lg:col-span-7 p-5 sm:p-7 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:14px_14px] bg-white">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                                Pagina dei Visti &amp; Timbri NFC (Clicca per dettagli)
+                            </span>
+                            <span class="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                                100% COMPLETATO
+                            </span>
+                        </div>
+
+                        <div id="interactive-stamps-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                        <div class="mt-5 flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                            <button id="btn-copy-passport-summary" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow transition active:scale-95">
+                                📋 Copia Attestato Passaporto
+                            </button>
+                            <button id="btn-interactive-back-3d" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow transition active:scale-95">
+                                🏫 Continua Visita 3D
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- TOAST NOTIFICA -->
         <div id="toast-box" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-300 transform -translate-y-2">
-            <div id="toast-content" class="bg-slate-900/95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-2">
+            <div class="bg-slate-900/95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-2">
                 <span>📡</span>
-                <span id="toast-text">Timbro NTAG convalidato!</span>
+                <span id="toast-text">Timbro NFC registrato!</span>
+            </div>
+        </div>
+
+        <!-- OVERLAY ANIMAZIONE TIMBRO ROTONDO SUL PASSAPORTO (SOLO SU NFC/PIN CORRETTO) -->
+        <div id="stamp-animation-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-amber-50 border-4 border-amber-300 rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center relative">
+                <p class="text-[11px] font-extrabold uppercase tracking-widest text-amber-800">
+                    Visto Apposto sul Passaporto
+                </p>
+
+                <div id="round-stamp-badge" class="stamp-pop-anim mx-auto my-4 w-48 h-48 rounded-full border-4 border-rose-700 bg-rose-50/90 text-rose-800 flex flex-col items-center justify-center relative shadow-inner">
+                    <span class="text-[9px] font-black uppercase tracking-wider px-3 text-center leading-tight">
+                        I.C. NOVIO ATELLANO - FRATTAMINORE
+                    </span>
+                    <div id="round-stamp-center" class="my-1.5 text-2xl font-black flex items-center justify-center gap-1">
+                        🎨
+                    </div>
+                    <span id="round-stamp-label" class="text-[10px] font-extrabold uppercase tracking-wide px-3 text-center leading-tight">
+                        INGRESSO &amp; ARTE
+                    </span>
+                </div>
+
+                <h4 id="round-stamp-room-name" class="text-base font-black text-slate-900">
+                    Ingresso &amp; Mostra Artistica
+                </h4>
+                <p id="round-stamp-sub" class="text-xs text-slate-600 mt-1">
+                    Timbro convalidato tramite Tag NFC
+                </p>
+
+                <button id="btn-close-stamp-anim" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs shadow transition active:scale-95">
+                    Continua
+                </button>
             </div>
         </div>
     </div>
 
     <script>
         const STORAGE_KEY = 'novio_atellano_openday_stamps_v1';
+        let syncChannel = null;
+        try {
+            if ('BroadcastChannel' in window) {
+                syncChannel = new BroadcastChannel('novio_atellano_stamps_sync');
+            }
+        } catch (e) {}
 
         // =========================================================================
-        // 1. CONFIGURAZIONE AULE, PROGRAMMI, PIN A 4 CIFRE E CHIAVI NTAG215
+        // 1. CONFIGURAZIONE DEI 7 LABORATORI E DEI RELATIVI PIN A 4 CIFRE
         // =========================================================================
         const ROOMS_CONFIG = [
             {
-                id: 'ingresso_arte',
-                nfcPin: '4819',
-                name: 'Ingresso & Mostra Artistica',
+                id: 'ingresso',
+                name: 'Ingresso & Lab. Artistico',
                 floor: 0,
-                floorLabel: 'Piano Terra • Ingresso Principale',
-                pos: [2.2, 0, 1.5],
-                size: [3.6, 2.7, 3.0],
-                color: 0xe6c878,
-                accentColor: '#9a5612',
-                program: 'Nell\'atrio d\'ingresso i visitatori sono accolti dall\'esposizione dei lavori realizzati dagli alunni, affiancata dall\'Albero di Natale addobbato.',
-                highlights: [
-                    '🖼️ Esposizione dei lavori effettuati dagli alunni',
-                    '🎄 Albero di Natale nell\'atrio d\'ingresso'
-                ]
+                floorLabel: 'Piano Terra • Ingressi 1 & 2',
+                pos: [1.9, 0, 1.4],
+                size: [3.4, 2.7, 2.8],
+                color: 0xfde68a,
+                accentColor: '#f59e0b',
+                nfcPin: '4819',
+                nfcTitle: 'TIMBRO INGRESSO & ARTE',
+                nfcUri: 'https://novioa.github.io/openday/?room=ingresso&pin=4819',
+                description: 'Benvenuti all\'I.C. "Novio Atellano" di Frattaminore: vi accogliamo con calore per farvi vivere l\'atmosfera della nostra scuola e delle idee dei nostri alunni.',
+                symbols: ['🚪 Ingressi 1 & 2', '🎄 Albero & Quadri', '🎨 Opere degli Alunni']
             },
             {
-                id: 'scientifico',
-                nfcPin: '7392',
+                id: 'scienze',
                 name: 'Laboratorio Scientifico',
                 floor: 0,
-                floorLabel: 'Piano Terra • Ala Est',
-                pos: [4.8, 0, 1.5],
-                size: [2.3, 2.7, 3.0],
-                color: 0x8fc4e2,
-                accentColor: '#165582',
-                program: 'I ragazzi possono scoprire da vicino la strumentazione scientifica, mettersi in gioco in prima persona con osservazioni al microscopio e partecipare a piccoli esperimenti pratici e coinvolgenti per vivere la scuola in modo attivo.',
-                highlights: [
-                    '🔬 Osservazioni al microscopio',
-                    '🧪 Piccoli esperimenti pratici e coinvolgenti',
-                    '⚗️ Strumentazione scientifica da toccare con mano'
-                ]
+                floorLabel: 'Piano Terra • Ala Sud-Est',
+                pos: [5.2, 0, 1.4],
+                size: [3.1, 2.7, 2.8],
+                color: 0x7dd3fc,
+                accentColor: '#0284c7',
+                nfcPin: '7392',
+                nfcTitle: 'TIMBRO LAB. SCIENTIFICO',
+                nfcUri: 'https://novioa.github.io/openday/?room=scienze&pin=7392',
+                description: 'Scopri da vicino la strumentazione scientifica presente: osservazioni al microscopio, provette e piccoli esperimenti pratici e coinvolgenti per vivere la scuola in modo attivo e imparare insieme.',
+                symbols: ['🔬 Microscopio', '🧪 Provette & Esperimenti', '🤝 Imparare Insieme']
             },
             {
-                id: 'linguistico',
-                nfcPin: '6154',
+                id: 'lingue',
                 name: 'Laboratorio Linguistico',
                 floor: 0,
-                floorLabel: 'Piano Terra • Ala Est',
-                pos: [7.1, 0, 1.5],
-                size: [2.3, 2.7, 3.0],
-                color: 0xa8b2e6,
-                accentColor: '#313b78',
-                program: 'Un percorso aperto alle culture e alle lingue europee con angoli tematici dedicati alla collaborazione internazionale, alle tradizioni e alla stampa bilingue.',
-                highlights: [
-                    '✅ E-Twinning corner 🇪🇺',
-                    '✅ Language, customs, traditions and games',
-                    '✅ Santa Claus corner',
-                    '✅ Thoughts and poems on violence against women',
-                    '✅ Paris la ville lumière',
-                    '✅ LE JOURNAL NAPLES-PARIS – Napoli parla francese!'
-                ]
+                floorLabel: 'Piano Terra • Estremità Sud-Est',
+                pos: [8.3, 0, 1.4],
+                size: [2.9, 2.7, 2.8],
+                color: 0x60a5fa,
+                accentColor: '#1d4ed8',
+                nfcPin: '6154',
+                nfcTitle: 'TIMBRO LAB. LINGUISTICO',
+                nfcUri: 'https://novioa.github.io/openday/?room=lingue&pin=6154',
+                description: 'E-Twinning corner 🇪🇺 • Language, customs, traditions and games • Santa Claus corner • Thoughts and poems on violence against women • Paris la ville lumière • LE JOURNAL NAPLES-PARIS – Napoli parla francese!',
+                symbols: ['🇪🇺 E-Twinning Corner', '🇬🇧 Customs & Games', '🇫🇷 Paris & Naples-Paris']
             },
             {
                 id: 'teatro',
-                nfcPin: '2948',
                 name: 'Teatro & Orchestra',
                 floor: 0,
                 floorLabel: 'Piano Terra • Ala Nord',
-                pos: [1.9, 0, -2.6],
-                size: [5.4, 2.7, 3.4],
-                color: 0xe2a6b6,
-                accentColor: '#8c2942',
-                program: 'Il teatro ospita la performance musicale dell\'orchestra della scuola, in un\'atmosfera suggestiva che valorizza il lavoro d\'insieme e la musica dal vivo.',
-                highlights: [
-                    '🎻 Performance musicale dell\'orchestra della scuola',
-                    '🎶 Musica dal vivo e condivisione sul palco'
-                ]
+                pos: [2.4, 0, -2.5],
+                size: [5.0, 2.7, 3.2],
+                color: 0xfbcfe8,
+                accentColor: '#db2777',
+                nfcPin: '2948',
+                nfcTitle: 'TIMBRO TEATRO & ORCHESTRA',
+                nfcUri: 'https://novioa.github.io/openday/?room=teatro&pin=2948',
+                description: 'Il teatro ospita la performance musicale dell\'orchestra della scuola, in un\'atmosfera suggestiva che valorizza il lavoro d\'insieme e la musica dal vivo.',
+                symbols: ['🎼 Orchestra della Scuola', '🎶 Musica dal Vivo', '🎭 Lavoro d\'Insieme']
             },
             {
                 id: 'umanistico',
-                nfcPin: '8527',
                 name: 'Laboratorio Umanistico',
                 floor: 0,
-                floorLabel: 'Piano Terra • Ala Ovest',
-                pos: [-3.8, 0, -2.6],
-                size: [4.2, 2.7, 3.4],
-                color: 0xc2b4e6,
-                accentColor: '#4a3578',
-                program: 'L\'aula umanistica regala un\'atmosfera davvero suggestiva in occasione dell\'Open Day: attraverso il tema del viaggio, le discipline umanistiche mostrano tutta la loro bellezza, accompagnando i visitatori in un percorso tra epoche, lingue e luoghi diversi, capace di ispirare e far sognare i futuri studenti.',
-                highlights: [
-                    '🧭 Il tema del viaggio tra epoche, lingue e luoghi',
-                    '📖 Percorso narrativo e culturale suggestivo'
-                ]
+                floorLabel: 'Piano Terra • Ala Nord-Ovest',
+                pos: [-4.6, 0, -2.5],
+                size: [3.4, 2.7, 3.2],
+                color: 0xc084fc,
+                accentColor: '#7e22ce',
+                nfcPin: '8527',
+                nfcTitle: 'TIMBRO LAB. UMANISTICO',
+                nfcUri: 'https://novioa.github.io/openday/?room=umanistico&pin=8527',
+                description: 'L\'aula umanistica regala un\'atmosfera davvero suggestiva in occasione dell\'Open Day. Attraverso il tema del viaggio, le discipline umanistiche mostrano tutta la loro bellezza, accompagnando i visitatori in un percorso tra epoche, lingue e luoghi diversi: un\'esperienza capace di ispirare e far sognare i futuri studenti.',
+                symbols: ['🧭 Il Tema del Viaggio', '⏳ Epoche & Luoghi', '📚 Lingue & Cultura']
             },
             {
                 id: 'palestra',
-                nfcPin: '3761',
                 name: 'Palestra',
                 floor: 0,
                 floorLabel: 'Piano Terra • Ala Sud-Ovest',
-                pos: [-5.8, 0, 4.4],
-                size: [4.8, 3.1, 5.4],
-                color: 0xe3b888,
-                accentColor: '#944b16',
-                program: 'Spazio dedicato al movimento, al gioco di squadra e alle attività motorie che promuovono benessere, collaborazione e partecipazione.',
-                highlights: [
-                    '🏀 Attività sportive e gioco di squadra',
-                    '🏃 Movimento e partecipazione attiva'
-                ]
+                pos: [-6.4, 0, 5.2],
+                size: [4.8, 3.1, 5.2],
+                color: 0xfed7aa,
+                accentColor: '#ea580c',
+                nfcPin: '3761',
+                nfcTitle: 'TIMBRO PALESTRA',
+                nfcUri: 'https://novioa.github.io/openday/?room=palestra&pin=3761',
+                description: 'Ampia palestra a Sud-Ovest collegata ai locali di servizio e attrezzata per pallacanestro, pallavolo e percorsi motori.',
+                symbols: ['🏀 Pallacanestro', '🏐 Attività Sportive', '🏅 Percorsi Motori']
             },
             {
                 id: 'informatica',
-                nfcPin: '9205',
                 name: 'Laboratorio Informatico',
                 floor: 2,
-                floorLabel: 'Secondo Piano • Unica Aula Attiva',
-                pos: [6.0, 5.8, -1.8],
-                size: [4.6, 2.7, 3.6],
-                color: 0x97cfb6,
-                accentColor: '#1b5c46',
-                program: 'Attività che si svolgono in laboratorio: programmi di scrittura, presentazioni multimediali (Canva/PowerPoint), Coding, qualche robot a disposizione e la stampante 3D.',
-                highlights: [
-                    '✍️ Programmi di scrittura',
-                    '📊 Presentazioni multimediali (Canva / PowerPoint)',
-                    '💻 Coding, robot a disposizione e stampante 3D'
-                ]
+                floorLabel: 'Secondo Piano • Raggiungibile dalle Scale',
+                pos: [5.4, 5.8, -1.8],
+                size: [4.8, 2.7, 3.6],
+                color: 0x4ade80,
+                accentColor: '#047857',
+                nfcPin: '9205',
+                nfcTitle: 'TIMBRO LAB. INFORMATICO',
+                nfcUri: 'https://novioa.github.io/openday/?room=informatica&pin=9205',
+                description: 'Attività che si svolgono in laboratorio: programmi di scrittura, di presentazioni multimediali (Canva/PowerPoint), Coding, qualche robot a disposizione e la stampante 3D.',
+                symbols: ['💻 Scrittura & Canva/PPT', '🤖 Coding & Robot', '🖨️ Stampante 3D']
             }
         ];
 
         // =========================================================================
-        // 2. STATO APPLICAZIONE & SALVATAGGIO TIMBRI IN MEMORIA LOCALE
-        // =========================================================================
-        // 2. STATO APPLICAZIONE & SALVATAGGIO TIMBRI
+        // 2. STATO APPLICAZIONE & PERSISTENZA TIMBRI NFC
         // =========================================================================
         let scene, camera, renderer, raycaster, mouse;
-        const clock = new THREE.Clock();
+        let clock = new THREE.Clock();
         let selectedRoomId = null;
         let isExploded = false;
-        let passportOpenedForCompletion = false;
         const collectedStamps = new Set();
         const clickableMeshes = [];
         const roomGroups = {};
         let secondFloorDeck = null;
 
-        const animatedProps = {
+        let animatedProps = {
             basketball: null,
             limScreens: [],
-            entranceDoors: [],
-            theaterProps: [],
-            musicalNotes: [],
-            scienceBeam: null,
-            atomRing: null,
-            globeMesh: null,
             printHead: null,
-            printLaser: null,
             miniRobot: null,
-            nfcBadges: [],
             treeCrowns: [],
-            visitors: []
+            visitors: [],
+            christmasOrnaments: [],
+            scienceBubbles: [],
+            flags: [],
+            theaterProps: [],
+            nfcBadges: []
         };
 
-        const cameraState = {
+        let cameraState = {
             theta: 0.42,
             phi: 0.92,
             radius: 26.5,
             targetTheta: 0.42,
             targetPhi: 0.92,
             targetRadius: 26.5,
-            lookAt: new THREE.Vector3(0.5, 1.8, 1.4),
-            targetLookAt: new THREE.Vector3(0.5, 1.8, 1.4),
+            lookAt: new THREE.Vector3(0.5, 1.8, 1.2),
+            targetLookAt: new THREE.Vector3(0.5, 1.8, 1.2),
             isDragging: false,
             prevX: 0,
             prevY: 0,
@@ -448,16 +569,13 @@
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return;
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed)) {
-                    parsed.forEach((id) => {
+                const list = JSON.parse(raw);
+                if (Array.isArray(list)) {
+                    list.forEach((id) => {
                         if (ROOMS_CONFIG.some((r) => r.id === id)) {
                             collectedStamps.add(id);
                         }
                     });
-                }
-                if (collectedStamps.size === ROOMS_CONFIG.length) {
-                    passportOpenedForCompletion = true;
                 }
             } catch (err) {
                 console.warn('Impossibile leggere i timbri salvati:', err);
@@ -466,907 +584,32 @@
 
         function saveStamps() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(collectedStamps)));
+                const payload = Array.from(collectedStamps);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                if (syncChannel) {
+                    syncChannel.postMessage({ type: 'STAMPS_UPDATED', stamps: payload });
+                }
             } catch (err) {
                 console.warn('Impossibile salvare i timbri:', err);
             }
         }
 
-        // =========================================================================
-        // 3. FEEDBACK SONORO CON TONE.JS
-        // =========================================================================
-        function playNfcBeep(isSuccess = true) {
-            try {
-                if (typeof Tone !== 'undefined') {
-                    if (Tone.context.state !== 'running') {
-                        Tone.start();
-                    }
-                    const synth = new Tone.Synth({
-                        oscillator: { type: 'sine' },
-                        envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.15 }
-                    }).toDestination();
-                    const now = Tone.now();
-                    if (isSuccess) {
-                        synth.triggerAttackRelease('C6', '16n', now);
-                        synth.triggerAttackRelease('G6', '16n', now + 0.11);
-                    } else {
-                        synth.triggerAttackRelease('E5', '16n', now);
-                    }
-                }
-            } catch (err) {
-                console.warn('Audio non disponibile:', err);
-            }
-        }
-
-        // =========================================================================
-        // 4. PUNTO DI CONTATTO DISCRETO IN AULA (SENZA LOGO TIMBRO)
-        // =========================================================================
-        function attachRoomContactPoint(roomCfg, group, pos) {
-            const beacon = new THREE.Mesh(
-                new THREE.SphereGeometry(0.08, 12, 12),
-                new THREE.MeshStandardMaterial({
-                    color: 0xfbbf24,
-                    emissive: 0xd97706,
-                    emissiveIntensity: 0.35,
-                    roughness: 0.3
-                })
-            );
-            beacon.position.set(pos[0], pos[1], pos[2]);
-            beacon.userData = { type: 'room', roomId: roomCfg.id };
-            clickableMeshes.push(beacon);
-            animatedProps.nfcBadges.push(beacon);
-            group.add(beacon);
-        }
-
-        // =========================================================================
-        // 5. ARREDI & ELEMENTI DISTINTIVI PER OGNI AULA
-        // =========================================================================
-        function populateRoomFurniture(roomCfg, group) {
-            const id = roomCfg.id;
-            const [w, h, d] = roomCfg.size;
-
-            if (id === 'ingresso_arte') {
-                const leftDoor = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.85, 2.05, 0.08),
-                    new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 })
-                );
-                leftDoor.position.set(-0.55, 1.12, d / 2 - 0.12);
-
-                const rightDoor = leftDoor.clone();
-                rightDoor.position.set(0.55, 1.12, d / 2 - 0.12);
-                group.add(leftDoor, rightDoor);
-                animatedProps.entranceDoors.push({ left: leftDoor, right: rightDoor });
-
-                const artTable = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.7, 0.72, 0.72),
-                    new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.55 })
-                );
-                artTable.position.set(-0.55, 0.43, -0.25);
-                artTable.castShadow = true;
-                group.add(artTable);
-
-                const paintColors = [0xef4444, 0x3b82f6, 0x22c55e, 0xf97316];
-                paintColors.forEach((pCol, idx) => {
-                    const jar = new THREE.Mesh(
-                        new THREE.CylinderGeometry(0.06, 0.06, 0.15, 10),
-                        new THREE.MeshStandardMaterial({ color: pCol, roughness: 0.4 })
-                    );
-                    jar.position.set(-1.05 + idx * 0.28, 0.87, -0.25);
-                    group.add(jar);
-                });
-
-                const treeGroup = new THREE.Group();
-                const treeTrunk = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.08, 0.1, 0.22, 8),
-                    new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 })
-                );
-                treeTrunk.position.y = 0.11;
-                const tier1 = new THREE.Mesh(
-                    new THREE.ConeGeometry(0.45, 0.55, 10),
-                    new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.7 })
-                );
-                tier1.position.y = 0.42;
-                const tier2 = new THREE.Mesh(
-                    new THREE.ConeGeometry(0.32, 0.45, 10),
-                    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.7 })
-                );
-                tier2.position.y = 0.72;
-                const star = new THREE.Mesh(
-                    new THREE.OctahedronGeometry(0.09, 0),
-                    new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xeab308, emissiveIntensity: 0.6 })
-                );
-                star.position.y = 1.02;
-                treeGroup.add(treeTrunk, tier1, tier2, star);
-                treeGroup.position.set(1.1, 0.07, -0.45);
-                group.add(treeGroup);
-
-                attachRoomContactPoint(roomCfg, group, [0.15, 0.85, -0.25]);
-
-            } else if (id === 'scientifico') {
-                const labBench = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.6, 0.76, 0.75),
-                    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45 })
-                );
-                labBench.position.set(-0.25, 0.45, -0.35);
-                labBench.castShadow = true;
-                group.add(labBench);
-
-                const microBase = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.24, 0.06, 0.28),
-                    new THREE.MeshStandardMaterial({ color: 0x1e293b })
-                );
-                microBase.position.set(-0.65, 0.86, -0.35);
-                const microTube = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.035, 0.045, 0.34, 10),
-                    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 })
-                );
-                microTube.position.set(-0.65, 1.08, -0.35);
-                microTube.rotation.z = -0.2;
-
-                const beam = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.02, 0.08, 0.28, 10),
-                    new THREE.MeshStandardMaterial({
-                        color: 0x38bdf8,
-                        emissive: 0x0ea5e9,
-                        emissiveIntensity: 0.7,
-                        transparent: true,
-                        opacity: 0.65
-                    })
-                );
-                beam.position.set(-0.65, 0.96, -0.25);
-                group.add(microBase, microTube, beam);
-                animatedProps.scienceBeam = beam;
-
-                const atomRing = new THREE.Mesh(
-                    new THREE.TorusGeometry(0.22, 0.02, 8, 24),
-                    new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35 })
-                );
-                atomRing.position.set(0.35, 1.06, -0.35);
-                group.add(atomRing);
-                animatedProps.atomRing = atomRing;
-
-                attachRoomContactPoint(roomCfg, group, [-0.15, 0.88, -0.35]);
-
-            } else if (id === 'linguistico') {
-                const lim = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.75, 1.0, 0.08),
-                    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35 })
-                );
-                lim.position.set(0, 1.55, -d / 2 + 0.14);
-                group.add(lim);
-                animatedProps.limScreens.push(lim);
-
-                const createFlagMesh = (type) => {
-                    const fc = document.createElement('canvas');
-                    fc.width = 160;
-                    fc.height = 100;
-                    const fctx = fc.getContext('2d');
-
-                    if (type === 'uk') {
-                        fctx.fillStyle = '#012169';
-                        fctx.fillRect(0, 0, 160, 100);
-                        fctx.strokeStyle = '#ffffff';
-                        fctx.lineWidth = 18;
-                        fctx.beginPath();
-                        fctx.moveTo(0, 0); fctx.lineTo(160, 100);
-                        fctx.moveTo(160, 0); fctx.lineTo(0, 100);
-                        fctx.stroke();
-                        fctx.strokeStyle = '#c8102e';
-                        fctx.lineWidth = 9;
-                        fctx.beginPath();
-                        fctx.moveTo(0, 0); fctx.lineTo(160, 100);
-                        fctx.moveTo(160, 0); fctx.lineTo(0, 100);
-                        fctx.stroke();
-                        fctx.fillStyle = '#ffffff';
-                        fctx.fillRect(64, 0, 32, 100);
-                        fctx.fillRect(0, 34, 160, 32);
-                        fctx.fillStyle = '#c8102e';
-                        fctx.fillRect(70, 0, 20, 100);
-                        fctx.fillRect(0, 40, 160, 20);
-                    } else if (type === 'fr') {
-                        fctx.fillStyle = '#002654';
-                        fctx.fillRect(0, 0, 53.3, 100);
-                        fctx.fillStyle = '#ffffff';
-                        fctx.fillRect(53.3, 0, 53.4, 100);
-                        fctx.fillStyle = '#ce1126';
-                        fctx.fillRect(106.7, 0, 53.3, 100);
-                    } else {
-                        fctx.fillStyle = '#003399';
-                        fctx.fillRect(0, 0, 160, 100);
-                        fctx.strokeStyle = '#ffcc00';
-                        fctx.lineWidth = 3;
-                        fctx.beginPath();
-                        fctx.arc(80, 42, 22, 0, Math.PI * 2);
-                        fctx.stroke();
-                        fctx.fillStyle = '#ffffff';
-                        fctx.font = '800 18px Inter, sans-serif';
-                        fctx.textAlign = 'center';
-                        fctx.fillText('eTwinning', 80, 84);
-                    }
-
-                    return new THREE.Mesh(
-                        new THREE.BoxGeometry(0.56, 0.36, 0.03),
-                        new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(fc), roughness: 0.4 })
-                    );
-                };
-
-                [
-                    { type: 'uk', x: -0.72, y: 1.85 },
-                    { type: 'fr', x: 0.0, y: 1.85 },
-                    { type: 'etwinning', x: 0.72, y: 1.85 }
-                ].forEach((sp) => {
-                    const pole = new THREE.Mesh(
-                        new THREE.CylinderGeometry(0.015, 0.015, 0.56, 8),
-                        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6, roughness: 0.3 })
-                    );
-                    pole.position.set(sp.x, sp.y - 0.1, -0.2);
-                    const flag = createFlagMesh(sp.type);
-                    flag.position.set(sp.x, sp.y + 0.02, -0.2);
-                    group.add(pole, flag);
-                });
-
-                const desk = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.3, 0.74, 0.65),
-                    new THREE.MeshStandardMaterial({ color: 0xf8fafc })
-                );
-                desk.position.set(0, 0.44, 0.35);
-                group.add(desk);
-
-                attachRoomContactPoint(roomCfg, group, [0.45, 0.86, 0.35]);
-
-            } else if (id === 'teatro') {
-                const stage = new THREE.Mesh(
-                    new THREE.BoxGeometry(w - 0.8, 0.4, 1.35),
-                    new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.65 })
-                );
-                stage.position.set(0, 0.27, -d / 2 + 0.82);
-                stage.castShadow = true;
-                group.add(stage);
-
-                const grandPiano = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.15, 0.46, 0.78),
-                    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 })
-                );
-                grandPiano.position.set(-1.35, 0.7, -d / 2 + 0.82);
-                group.add(grandPiano);
-                animatedProps.theaterProps.push(grandPiano);
-
-                const cello = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.24, 0.72, 0.16),
-                    new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.45 })
-                );
-                cello.position.set(1.25, 0.82, -d / 2 + 0.85);
-                group.add(cello);
-                animatedProps.theaterProps.push(cello);
-
-                for (let i = 0; i < 3; i++) {
-                    const note = new THREE.Mesh(
-                        new THREE.SphereGeometry(0.075, 10, 10),
-                        new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.45 })
-                    );
-                    const baseY = 1.2 + i * 0.14;
-                    note.position.set(-0.5 + i * 0.55, baseY, -d / 2 + 1.15);
-                    group.add(note);
-                    animatedProps.musicalNotes.push({ mesh: note, baseY, phase: i * 0.6 });
-                }
-
-                attachRoomContactPoint(roomCfg, group, [0.25, 0.52, -d / 2 + 1.28]);
-
-            } else if (id === 'umanistico') {
-                const lectern = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.9, 0.82, 0.65),
-                    new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.6 })
-                );
-                lectern.position.set(-0.65, 0.48, -0.35);
-                lectern.castShadow = true;
-
-                const book = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.55, 0.08, 0.38),
-                    new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 })
-                );
-                book.position.set(-0.65, 0.93, -0.35);
-                group.add(lectern, book);
-
-                const globeMesh = new THREE.Mesh(
-                    new THREE.SphereGeometry(0.32, 16, 16),
-                    new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.45 })
-                );
-                globeMesh.position.set(0.65, 1.05, -0.35);
-                group.add(globeMesh);
-                animatedProps.globeMesh = globeMesh;
-
-                attachRoomContactPoint(roomCfg, group, [0.1, 0.45, 0.45]);
-
-            } else if (id === 'palestra') {
-                const backboard = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.25, 0.8, 0.08),
-                    new THREE.MeshStandardMaterial({ color: 0xffffff })
-                );
-                backboard.position.set(0, 2.3, -d / 2 + 0.22);
-
-                const rim = new THREE.Mesh(
-                    new THREE.TorusGeometry(0.24, 0.03, 10, 20),
-                    new THREE.MeshStandardMaterial({ color: 0xea580c })
-                );
-                rim.rotation.x = Math.PI / 2;
-                rim.position.set(0, 2.04, -d / 2 + 0.5);
-
-                const ball = new THREE.Mesh(
-                    new THREE.SphereGeometry(0.24, 16, 16),
-                    new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.5 })
-                );
-                ball.position.set(0, 0.65, 0.2);
-                ball.castShadow = true;
-                animatedProps.basketball = ball;
-
-                const bench = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.35, 0.46, 0.45),
-                    new THREE.MeshStandardMaterial({ color: 0x92400e })
-                );
-                bench.position.set(-1.25, 0.3, 1.25);
-
-                group.add(backboard, rim, ball, bench);
-                attachRoomContactPoint(roomCfg, group, [-1.25, 0.58, 1.25]);
-
-            } else if (id === 'informatica') {
-                const printerTable = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.25, 0.74, 0.75),
-                    new THREE.MeshStandardMaterial({ color: 0xf1f5f9 })
-                );
-                printerTable.position.set(-1.35, 0.44, -0.45);
-                group.add(printerTable);
-
-                const printerBase = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.56, 0.09, 0.52),
-                    new THREE.MeshStandardMaterial({ color: 0x1e293b })
-                );
-                printerBase.position.set(-1.35, 0.85, -0.45);
-
-                const printHead = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.12, 0.1, 0.12),
-                    new THREE.MeshStandardMaterial({ color: 0xf59e0b })
-                );
-                printHead.position.set(-1.35, 1.15, -0.45);
-
-                const printLaser = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.015, 0.04, 0.2, 8),
-                    new THREE.MeshStandardMaterial({
-                        color: 0x10b981,
-                        emissive: 0x059669,
-                        emissiveIntensity: 0.7
-                    })
-                );
-                printLaser.position.set(-1.35, 1.0, -0.45);
-                group.add(printerBase, printHead, printLaser);
-                animatedProps.printHead = printHead;
-                animatedProps.printLaser = printLaser;
-
-                [0.25, 1.4].forEach((tx) => {
-                    const pcDesk = new THREE.Mesh(
-                        new THREE.BoxGeometry(0.95, 0.74, 0.68),
-                        new THREE.MeshStandardMaterial({ color: 0xf8fafc })
-                    );
-                    pcDesk.position.set(tx, 0.44, -0.45);
-
-                    const monitor = new THREE.Mesh(
-                        new THREE.BoxGeometry(0.52, 0.35, 0.05),
-                        new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x0284c7, emissiveIntensity: 0.25 })
-                    );
-                    monitor.position.set(tx, 1.03, -0.55);
-                    group.add(pcDesk, monitor);
-                });
-
-                const robotGroup = new THREE.Group();
-                const robotBody = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.36, 0.2, 0.36),
-                    new THREE.MeshStandardMaterial({ color: 0x0284c7 })
-                );
-                robotBody.position.y = 0.16;
-                const robotEye = new THREE.Mesh(
-                    new THREE.SphereGeometry(0.055, 10, 10),
-                    new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.65 })
-                );
-                robotEye.position.set(0, 0.18, 0.19);
-                robotGroup.add(robotBody, robotEye);
-                robotGroup.position.set(0, 0.14, 0.9);
-                group.add(robotGroup);
-                animatedProps.miniRobot = robotGroup;
-
-                attachRoomContactPoint(roomCfg, group, [1.4, 0.86, -0.25]);
-            }
-        }
-
-        // =========================================================================
-        // 6. AMBIENTE ESTERNO MINIMAL CON GIARDINO ALL'INGRESSO
-        // =========================================================================
-        function buildExteriorEnvironment() {
-            const exteriorGroup = new THREE.Group();
-
-            const lawnMesh = new THREE.Mesh(
-                new THREE.BoxGeometry(44, 0.24, 36),
-                new THREE.MeshStandardMaterial({ color: 0x67a879, roughness: 0.88 })
-            );
-            lawnMesh.position.set(0, -0.34, 1.0);
-            lawnMesh.receiveShadow = true;
-            exteriorGroup.add(lawnMesh);
-
-            const frontPlaza = new THREE.Mesh(
-                new THREE.BoxGeometry(20.5, 0.12, 7.6),
-                new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.78 })
-            );
-            frontPlaza.position.set(1.0, -0.22, 5.8);
-            frontPlaza.receiveShadow = true;
-            exteriorGroup.add(frontPlaza);
-
-            const walkway = new THREE.Mesh(
-                new THREE.BoxGeometry(3.0, 0.14, 6.8),
-                new THREE.MeshStandardMaterial({ color: 0xe2c896, roughness: 0.72 })
-            );
-            walkway.position.set(2.2, -0.20, 6.2);
-            walkway.receiveShadow = true;
-            exteriorGroup.add(walkway);
-
-            const gardenPatches = [
-                [-0.5, 5.8, 2.4, 2.6, 0x4d9464],
-                [4.9, 5.8, 2.4, 2.6, 0x58a16f],
-                [-3.2, 6.6, 2.2, 1.8, 0x45875b],
-                [7.6, 6.6, 2.2, 1.8, 0x4d9464]
-            ];
-            gardenPatches.forEach(([gx, gz, gw, gd, gCol]) => {
-                const patch = new THREE.Mesh(
-                    new THREE.BoxGeometry(gw, 0.15, gd),
-                    new THREE.MeshStandardMaterial({ color: gCol, roughness: 0.85 })
-                );
-                patch.position.set(gx, -0.20, gz);
-                patch.receiveShadow = true;
-                exteriorGroup.add(patch);
-            });
-
-            const archCanvas = document.createElement('canvas');
-            archCanvas.width = 512;
-            archCanvas.height = 96;
-            const actx = archCanvas.getContext('2d');
-            actx.fillStyle = '#0f172a';
-            actx.fillRect(0, 0, 512, 96);
-            actx.strokeStyle = '#38bdf8';
-            actx.lineWidth = 5;
-            actx.strokeRect(4, 4, 504, 88);
-            actx.fillStyle = '#f8fafc';
-            actx.font = '800 25px Inter, sans-serif';
-            actx.textAlign = 'center';
-            actx.fillText('I.C. "NOVIO ATELLANO" • OPEN DAY', 256, 58);
-
-            const archSign = new THREE.Mesh(
-                new THREE.BoxGeometry(3.8, 0.48, 0.2),
-                new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(archCanvas) })
-            );
-            archSign.position.set(2.2, 1.35, 9.2);
-            exteriorGroup.add(archSign);
-
-            const treePositions = [
-                [-10.8, -4.5, 0.72],
-                [-11.2, 4.5, 0.68],
-                [10.8, 4.2, 0.7],
-                [11.0, -4.8, 0.72],
-                [-0.5, 5.8, 0.55],
-                [4.9, 5.8, 0.58]
-            ];
-            const foliagePalette = [0x3b8256, 0x499666, 0x2f6e47];
-
-            treePositions.forEach(([tx, tz, scale], idx) => {
-                const treeGroup = new THREE.Group();
-                treeGroup.position.set(tx, -0.22, tz);
-                treeGroup.scale.setScalar(scale);
-
-                const trunk = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.14, 0.2, 1.1, 8),
-                    new THREE.MeshStandardMaterial({ color: 0x6b3e26, roughness: 0.88 })
-                );
-                trunk.position.y = 0.55;
-                trunk.castShadow = true;
-
-                const crownGroup = new THREE.Group();
-                crownGroup.position.y = 1.32;
-
-                const crown = new THREE.Mesh(
-                    new THREE.DodecahedronGeometry(0.72, 1),
-                    new THREE.MeshStandardMaterial({ color: foliagePalette[idx % foliagePalette.length], roughness: 0.8 })
-                );
-                crown.castShadow = true;
-
-                crownGroup.add(crown);
-                treeGroup.add(trunk, crownGroup);
-                animatedProps.treeCrowns.push(crownGroup);
-                exteriorGroup.add(treeGroup);
-            });
-
-            scene.add(exteriorGroup);
-        }
-
-        // =========================================================================
-        // 6B. VISITATORI A PASSO LENTO NEI CORRIDOI E NELL'INGRESSO
-        // =========================================================================
-        function createWalkerAvatar(shirtColor, pantsColor, hairColor, isChild = false) {
-            const person = new THREE.Group();
-            const scale = isChild ? 0.78 : 1.0;
-
-            const legMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.75 });
-            const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, 0.48, 8), legMat);
-            legL.position.set(-0.075, 0.24, 0);
-            legL.castShadow = true;
-
-            const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, 0.48, 8), legMat);
-            legR.position.set(0.075, 0.24, 0);
-            legR.castShadow = true;
-
-            const torso = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.14, 0.12, 0.48, 10),
-                new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.6 })
-            );
-            torso.position.y = 0.70;
-            torso.castShadow = true;
-
-            const armMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.65 });
-            const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.4, 8), armMat);
-            armL.position.set(-0.18, 0.68, 0);
-            armL.castShadow = true;
-
-            const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.4, 8), armMat);
-            armR.position.set(0.18, 0.68, 0);
-            armR.castShadow = true;
-
-            const head = new THREE.Mesh(
-                new THREE.SphereGeometry(0.12, 12, 12),
-                new THREE.MeshStandardMaterial({ color: 0xf3cfa0, roughness: 0.55 })
-            );
-            head.position.y = 1.07;
-            head.castShadow = true;
-
-            const hair = new THREE.Mesh(
-                new THREE.SphereGeometry(0.126, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
-                new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.82 })
-            );
-            hair.position.y = 1.08;
-
-            person.add(legL, legR, torso, armL, armR, head, hair);
-            person.scale.setScalar(scale);
-
-            return {
-                group: person,
-                legL,
-                legR,
-                armL,
-                armR
-            };
-        }
-
-        function spawnWalkingVisitors() {
-            const walkersConfig = [
-                {
-                    shirt: 0x2563eb, pants: 0x1e293b, hair: 0x3f2305, isChild: false,
-                    floor: 0, baseY: 0.08, speed: 0.11, phase: 0.0,
-                    waypoints: [
-                        new THREE.Vector3(-6.8, 0.08, -0.45),
-                        new THREE.Vector3(6.8, 0.08, -0.45)
-                    ]
-                },
-                {
-                    shirt: 0xd97706, pants: 0x1d4ed8, hair: 0x0f172a, isChild: true,
-                    floor: 0, baseY: 0.08, speed: 0.12, phase: 1.8,
-                    waypoints: [
-                        new THREE.Vector3(6.4, 0.08, -0.25),
-                        new THREE.Vector3(-5.8, 0.08, -0.25)
-                    ]
-                },
-                {
-                    shirt: 0xbe123c, pants: 0x334155, hair: 0x6b3510, isChild: false,
-                    floor: 0, baseY: 0.08, speed: 0.10, phase: 3.1,
-                    waypoints: [
-                        new THREE.Vector3(-3.5, 0.08, -0.62),
-                        new THREE.Vector3(5.2, 0.08, -0.62)
-                    ]
-                },
-                {
-                    shirt: 0x059669, pants: 0x1e293b, hair: 0x292524, isChild: false,
-                    floor: 0, baseY: -0.12, speed: 0.10, phase: 0.7,
-                    waypoints: [
-                        new THREE.Vector3(2.0, -0.12, 8.8),
-                        new THREE.Vector3(2.0, 0.08, 2.8),
-                        new THREE.Vector3(2.0, 0.08, -0.35)
-                    ]
-                },
-                {
-                    shirt: 0x7c3aed, pants: 0x0f172a, hair: 0x3f2305, isChild: true,
-                    floor: 0, baseY: -0.12, speed: 0.10, phase: 0.7,
-                    waypoints: [
-                        new THREE.Vector3(2.45, -0.12, 9.0),
-                        new THREE.Vector3(2.45, 0.08, 3.0),
-                        new THREE.Vector3(2.45, 0.08, -0.35)
-                    ]
-                },
-                {
-                    shirt: 0x15803d, pants: 0x1e293b, hair: 0x0f172a, isChild: true,
-                    floor: 2, baseY: 5.8, speed: 0.13, phase: 1.1,
-                    waypoints: [
-                        new THREE.Vector3(3.4, 5.8, -0.2),
-                        new THREE.Vector3(8.4, 5.8, -0.2)
-                    ]
-                }
-            ];
-
-            walkersConfig.forEach((cfg) => {
-                const avatar = createWalkerAvatar(cfg.shirt, cfg.pants, cfg.hair, cfg.isChild);
-                avatar.group.position.copy(cfg.waypoints[0]);
-                scene.add(avatar.group);
-
-                animatedProps.visitors.push({
-                    ...avatar,
-                    waypoints: cfg.waypoints,
-                    floor: cfg.floor,
-                    baseY: cfg.baseY,
-                    speed: cfg.speed,
-                    phase: cfg.phase
-                });
-            });
-        }
-
-        // =========================================================================
-        // 7. INIZIALIZZAZIONE SCENA 3D
-        // =========================================================================
-        function initScene() {
-            const canvas = document.getElementById('school-canvas');
-            scene = new THREE.Scene();
-
-            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 160);
-
-            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            renderer.shadowMap.enabled = true;
-            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-            raycaster = new THREE.Raycaster();
-            mouse = new THREE.Vector2();
-
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.62);
-            scene.add(ambientLight);
-
-            const dirLight = new THREE.DirectionalLight(0xfff5e4, 0.92);
-            dirLight.position.set(16, 26, 18);
-            dirLight.castShadow = true;
-            dirLight.shadow.mapSize.width = 2048;
-            dirLight.shadow.mapSize.height = 2048;
-            dirLight.shadow.camera.left = -22;
-            dirLight.shadow.camera.right = 22;
-            dirLight.shadow.camera.top = 22;
-            dirLight.shadow.camera.bottom = -22;
-            scene.add(dirLight);
-
-            buildExteriorEnvironment();
-
-            const mainWingBase = new THREE.Mesh(
-                new THREE.BoxGeometry(16.8, 0.32, 7.8),
-                new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.78 })
-            );
-            mainWingBase.position.set(0.2, -0.16, -0.6);
-            mainWingBase.receiveShadow = true;
-            scene.add(mainWingBase);
-
-            const gymWingBase = new THREE.Mesh(
-                new THREE.BoxGeometry(5.2, 0.32, 6.0),
-                new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.78 })
-            );
-            gymWingBase.position.set(-5.8, -0.16, 4.4);
-            gymWingBase.receiveShadow = true;
-            scene.add(gymWingBase);
-
-            const corridorFloor = new THREE.Mesh(
-                new THREE.BoxGeometry(15.6, 0.08, 1.15),
-                new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.62 })
-            );
-            corridorFloor.position.set(0.2, 0.04, -0.45);
-            corridorFloor.receiveShadow = true;
-            scene.add(corridorFloor);
-
-            const firstFloorShell = new THREE.Mesh(
-                new THREE.BoxGeometry(11.2, 2.5, 6.6),
-                new THREE.MeshStandardMaterial({
-                    color: 0xcbd5e1,
-                    transparent: true,
-                    opacity: 0.24,
-                    roughness: 0.55
-                })
-            );
-            firstFloorShell.position.set(2.4, 4.15, -0.8);
-            scene.add(firstFloorShell);
-
-            secondFloorDeck = new THREE.Group();
-            const deckSlab = new THREE.Mesh(
-                new THREE.BoxGeometry(6.4, 0.22, 4.8),
-                new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.65 })
-            );
-            deckSlab.position.set(6.0, 5.68, -1.8);
-            deckSlab.receiveShadow = true;
-            secondFloorDeck.add(deckSlab);
-            scene.add(secondFloorDeck);
-
-            const stairwell = new THREE.Mesh(
-                new THREE.BoxGeometry(1.4, 8.2, 2.2),
-                new THREE.MeshStandardMaterial({
-                    color: 0x0284c7,
-                    transparent: true,
-                    opacity: 0.22,
-                    roughness: 0.35
-                })
-            );
-            stairwell.position.set(7.8, 4.1, -2.5);
-            scene.add(stairwell);
-
-            // Scale 3D con gradini e corrimano per salire verso il 1° e 2° piano
-            const stairsGroup = new THREE.Group();
-            const stepMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.65 });
-            const railMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.4, roughness: 0.4 });
-            const numSteps = 22;
-            const totalHeight = 5.75;
-            const totalRun = 4.4;
-
-            for (let s = 0; s < numSteps; s++) {
-                const t = (s + 0.5) / numSteps;
-                const stepY = t * totalHeight;
-                const stepZ = 1.4 - t * totalRun;
-                const stepMesh = new THREE.Mesh(
-                    new THREE.BoxGeometry(1.25, 0.14, 0.28),
-                    stepMat
-                );
-                stepMesh.position.set(7.8, stepY, stepZ);
-                stepMesh.castShadow = true;
-                stepMesh.receiveShadow = true;
-                stairsGroup.add(stepMesh);
-            }
-
-            [-0.58, 0.58].forEach((offsetX) => {
-                const railLength = Math.hypot(totalRun, totalHeight);
-                const rail = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.03, 0.03, railLength, 8),
-                    railMat
-                );
-                rail.position.set(7.8 + offsetX, totalHeight / 2 + 0.48, 1.4 - totalRun / 2);
-                rail.rotation.x = Math.atan2(totalRun, totalHeight);
-                stairsGroup.add(rail);
-            });
-            scene.add(stairsGroup);
-
-            ROOMS_CONFIG.forEach((roomCfg) => {
-                const group = new THREE.Group();
-                group.position.set(roomCfg.pos[0], roomCfg.pos[1], roomCfg.pos[2]);
-                group.userData = { baseY: roomCfg.pos[1], floor: roomCfg.floor, roomId: roomCfg.id };
-
-                const [w, h, d] = roomCfg.size;
-
-                const floorMesh = new THREE.Mesh(
-                    new THREE.BoxGeometry(w, 0.14, d),
-                    new THREE.MeshStandardMaterial({ color: roomCfg.color, roughness: 0.68 })
-                );
-                floorMesh.position.y = 0.07;
-                floorMesh.receiveShadow = true;
-                floorMesh.userData = { type: 'room', roomId: roomCfg.id };
-                clickableMeshes.push(floorMesh);
-                group.add(floorMesh);
-
-                const wallMat = new THREE.MeshStandardMaterial({
-                    color: 0xe2e8f0,
-                    transparent: true,
-                    opacity: 0.28,
-                    roughness: 0.4
-                });
-
-                const backWall = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.12), wallMat);
-                backWall.position.set(0, h / 2, -d / 2 + 0.06);
-                backWall.userData = { type: 'room', roomId: roomCfg.id };
-                clickableMeshes.push(backWall);
-
-                const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, h, d), wallMat);
-                leftWall.position.set(-w / 2 + 0.06, h / 2, 0);
-
-                const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, h, d), wallMat);
-                rightWall.position.set(w / 2 - 0.06, h / 2, 0);
-
-                group.add(backWall, leftWall, rightWall);
-
-                const signCanvas = document.createElement('canvas');
-                signCanvas.width = 512;
-                signCanvas.height = 96;
-                const sctx = signCanvas.getContext('2d');
-                sctx.fillStyle = roomCfg.accentColor;
-                sctx.fillRect(0, 0, 512, 96);
-                sctx.fillStyle = '#ffffff';
-                sctx.font = '800 28px Inter, sans-serif';
-                sctx.textAlign = 'center';
-                sctx.fillText(roomCfg.name.toUpperCase(), 256, 58);
-
-                const signMesh = new THREE.Mesh(
-                    new THREE.BoxGeometry(w * 0.88, 0.4, 0.08),
-                    new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(signCanvas) })
-                );
-                signMesh.position.set(0, h + 0.22, -d / 2 + 0.1);
-                signMesh.userData = { type: 'room', roomId: roomCfg.id };
-                clickableMeshes.push(signMesh);
-                group.add(signMesh);
-
-                populateRoomFurniture(roomCfg, group);
-
-                roomGroups[roomCfg.id] = group;
-                scene.add(group);
-            });
-
-            spawnWalkingVisitors();
+        function syncStampsFromStorage() {
+            const prevSize = collectedStamps.size;
+            collectedStamps.clear();
             loadStamps();
-            document.getElementById('stamp-total').textContent = ROOMS_CONFIG.length;
-            document.getElementById('stamp-counter').textContent = collectedStamps.size;
-
-            setupEventListeners();
+            const counterEl = document.getElementById('stamp-counter');
+            if (counterEl) {
+                counterEl.textContent = collectedStamps.size;
+            }
+            if (selectedRoomId) {
+                updateCardNfcStatus(selectedRoomId);
+            }
             renderPassportGrid();
-            checkNtagUrlParam();
-        }
-
-        // =========================================================================
-        // 8. INTERAZIONE, CONVALIDA NTAG / PIN 4 CIFRE & NAVIGAZIONE FLUIDA
-        // =========================================================================
-        function checkNtagUrlParam() {
-            const params = new URLSearchParams(window.location.search);
-            const roomParam = (params.get('room') || params.get('stamp') || '').trim().toLowerCase();
-            const pinParam = (params.get('pin') || params.get('nfcPin') || '').trim();
-            if (!roomParam && !pinParam) return;
-
-            // Cerca prima l'aula univoca tramite parametro room (supporta anche alias 'informatica')
-            let room = ROOMS_CONFIG.find((r) => {
-                const normId = r.id.toLowerCase();
-                if (roomParam === 'informatica' && normId === 'informatica') return true;
-                return normId === roomParam;
-            });
-
-            // Se room non è indicato ma c'è un PIN, cerca l'aula corrispondente al PIN
-            if (!room && pinParam) {
-                room = ROOMS_CONFIG.find((r) => r.nfcPin === pinParam);
-            }
-
-            if (room) {
-                const welcome = document.getElementById('welcome-overlay');
-                if (welcome) {
-                    welcome.classList.add('hidden');
-                }
-                selectRoom(room.id);
-
-                if (pinParam && room.nfcPin === pinParam) {
-                    stampRoomNtag(room.id, 'TAG NFC');
-                } else if (pinParam) {
-                    playNfcBeep(false);
-                    showToast(`❌ PIN non valido per ${room.name}.`);
-                }
-            } else if (pinParam) {
-                playNfcBeep(false);
-                showToast('❌ PIN del Tag NFC non riconosciuto.');
-            }
-
-            // Ripulisce i parametri query dall'URL mantenendo percorso pulito
-            if (window.history && window.history.replaceState) {
-                const cleanUrl = window.location.origin + window.location.pathname;
-                window.history.replaceState({}, document.title, cleanUrl);
-            }
-        }
-
-        function handleSceneTap(clientX, clientY) {
-            mouse.x = (clientX / window.innerWidth) * 2 - 1;
-            mouse.y = -(clientY / window.innerHeight) * 2 + 1;
-
-            raycaster.setFromCamera(mouse, camera);
-            const intersects = raycaster.intersectObjects(clickableMeshes, false);
-
-            if (intersects.length > 0) {
-                const hit = intersects[0].object;
-                const { roomId } = hit.userData || {};
-                if (roomId) {
-                    selectRoom(roomId);
+            if (collectedStamps.size > prevSize) {
+                showToast(`🔄 Sincronizzati ${collectedStamps.size}/${ROOMS_CONFIG.length} timbri nel Passaporto!`);
+                if (collectedStamps.size === ROOMS_CONFIG.length) {
+                    openInteractivePassportScreen();
                 }
             }
         }
@@ -1388,157 +631,204 @@
             const grp = roomGroups[roomId];
             if (grp) {
                 cameraState.targetLookAt.set(grp.position.x, grp.position.y + 1.0, grp.position.z);
-                cameraState.targetRadius = 8.8;
+                cameraState.targetRadius = 9.8;
                 cameraState.targetPhi = 0.96;
             }
 
             document.getElementById('card-floor-badge').textContent = roomCfg.floorLabel;
             document.getElementById('card-title').textContent = roomCfg.name;
-            document.getElementById('card-program').textContent = roomCfg.program;
+            document.getElementById('card-desc').textContent = roomCfg.description;
 
-            const listEl = document.getElementById('card-highlights');
-            listEl.innerHTML = '';
-            roomCfg.highlights.forEach((item) => {
-                const li = document.createElement('li');
-                li.textContent = item;
-                listEl.appendChild(li);
+            const symbolsContainer = document.getElementById('card-symbols');
+            symbolsContainer.innerHTML = '';
+            roomCfg.symbols.forEach((sym) => {
+                const chip = document.createElement('span');
+                chip.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200';
+                chip.textContent = sym;
+                symbolsContainer.appendChild(chip);
             });
 
-            updateCardNfcStatus(roomId);
-            const pinInput = document.getElementById('input-pin-code');
-            if (pinInput) {
-                pinInput.value = '';
-            }
-            document.getElementById('room-card').classList.remove('hidden');
-        }
+            const pinInput = document.getElementById('input-nfc-pin');
+            pinInput.value = '';
 
-        function stepRoom(delta) {
-            if (!selectedRoomId) {
-                selectRoom(ROOMS_CONFIG[0].id);
-                return;
-            }
-            const idx = ROOMS_CONFIG.findIndex((r) => r.id === selectedRoomId);
-            const nextIdx = (idx + delta + ROOMS_CONFIG.length) % ROOMS_CONFIG.length;
-            selectRoom(ROOMS_CONFIG[nextIdx].id);
+            updateCardNfcStatus(roomId);
+            document.getElementById('room-card').classList.remove('hidden');
         }
 
         function updateCardNfcStatus(roomId) {
             const isStamped = collectedStamps.has(roomId);
             const badge = document.getElementById('nfc-status-badge');
+            const verifyBtn = document.getElementById('btn-verify-pin');
 
             if (isStamped) {
-                badge.textContent = '✓ ABILITATO & TIMBRATO';
+                badge.textContent = '✓ TIMBRATO';
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                verifyBtn.textContent = '✓ Timbro Convalidato';
             } else {
-                badge.textContent = 'RICHIEDE PIN TAG';
+                badge.textContent = 'DA TIMBRARE';
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                verifyBtn.textContent = '✓ Convalida PIN';
             }
         }
 
-        function validateRoomPinCode(roomId) {
+        function stampRoomNtag(roomId, source = 'PIN') {
             const roomCfg = ROOMS_CONFIG.find((r) => r.id === roomId);
             if (!roomCfg) return;
 
-            const pinInput = document.getElementById('input-pin-code');
-            const enteredPin = (pinInput ? pinInput.value : '').trim();
-
-            if (!/^\d{4}$/.test(enteredPin)) {
-                playNfcBeep(false);
-                showToast('⚠️ Inserisci il PIN del Tag NFC (4 cifre).');
-                return;
-            }
-
-            if (enteredPin !== roomCfg.nfcPin) {
-                playNfcBeep(false);
-                showToast('❌ Il PIN non combacia con questo Tag NFC.');
-                return;
-            }
-
-            if (pinInput) {
-                pinInput.value = '';
-            }
-            stampRoomNtag(roomId, 'PIN TAG');
-        }
-
-        async function activateWebNfcReader() {
-            if (!('NDEFReader' in window)) {
-                showToast('ℹ️ Avvicina il Tag NFC oppure digita il PIN a 4 cifre del tag.');
-                return;
-            }
-            try {
-                const ndef = new NDEFReader();
-                await ndef.scan();
-                showToast('📡 Lettore Tag NFC pronto: avvicina il tag con il suo PIN.');
-                ndef.onreading = (event) => {
-                    const decoder = new TextDecoder();
-                    let foundPin = '';
-                    for (const record of event.message.records) {
-                        const rawText = decoder.decode(record.data).trim();
-                        const urlMatch = rawText.match(/[?&](?:pin|nfcpin)=(\d{4})/i);
-                        const directMatch = rawText.match(/\b(\d{4})\b/);
-                        if (urlMatch) {
-                            foundPin = urlMatch[1];
-                            break;
-                        }
-                        if (directMatch) {
-                            foundPin = directMatch[1];
-                            break;
-                        }
-                    }
-
-                    if (!foundPin) {
-                        playNfcBeep(false);
-                        showToast('⚠️ Nessun PIN a 4 cifre trovato su questo Tag NFC.');
-                        return;
-                    }
-
-                    const matchedRoom = ROOMS_CONFIG.find((r) => r.nfcPin === foundPin);
-                    if (!matchedRoom) {
-                        playNfcBeep(false);
-                        showToast('❌ PIN del Tag NFC non valido.');
-                        return;
-                    }
-
-                    if (selectedRoomId && selectedRoomId !== matchedRoom.id) {
-                        playNfcBeep(false);
-                        showToast(`❌ PIN del Tag NFC non combacia con ${ROOMS_CONFIG.find((r) => r.id === selectedRoomId)?.name || 'quest\'aula'}.`);
-                        return;
-                    }
-
-                    selectRoom(matchedRoom.id);
-                    stampRoomNtag(matchedRoom.id, 'TAG NFC');
-                };
-            } catch (err) {
-                showToast('⚠️ Lettore NFC non disponibile o permesso non concesso.');
-            }
-        }
-
-        function stampRoomNtag(roomId, method = 'TAG NFC') {
-            const roomCfg = ROOMS_CONFIG.find((r) => r.id === roomId);
-            if (!roomCfg) return;
-
-            const alreadyStamped = collectedStamps.has(roomId);
+            const alreadyHad = collectedStamps.has(roomId);
             collectedStamps.add(roomId);
             saveStamps();
 
-            document.getElementById('stamp-counter').textContent = collectedStamps.size;
+            playNfcBeep(!alreadyHad);
             updateCardNfcStatus(roomId);
             renderPassportGrid();
 
-            playNfcBeep(!alreadyStamped);
+            document.getElementById('stamp-counter').textContent = collectedStamps.size;
 
-            if (alreadyStamped) {
-                showToast(`📡 ${roomCfg.name}: timbro già presente nel Passaporto.`);
+            if (alreadyHad) {
+                showToast(`📡 ${roomCfg.nfcTitle} già convalidato in precedenza.`);
             } else {
-                showToast(`✅ Timbro convalidato via ${method} per ${roomCfg.name} (${collectedStamps.size}/${ROOMS_CONFIG.length})!`);
+                showToast(`✅ ${roomCfg.nfcTitle} abilitato via ${source} (${collectedStamps.size}/${ROOMS_CONFIG.length})!`);
+                showRoundStampAnimation(roomCfg);
             }
 
-            if (collectedStamps.size === ROOMS_CONFIG.length && !passportOpenedForCompletion) {
-                passportOpenedForCompletion = true;
+            if (collectedStamps.size === ROOMS_CONFIG.length) {
                 setTimeout(() => {
-                    renderPassportGrid();
-                    document.getElementById('passport-modal').classList.remove('hidden');
-                }, 650);
+                    openInteractivePassportScreen(roomCfg.id);
+                }, alreadyHad ? 0 : 950);
+            }
+        }
+
+        function showRoundStampAnimation(roomCfg) {
+            const overlay = document.getElementById('stamp-animation-overlay');
+            const centerEl = document.getElementById('round-stamp-center');
+            const labelEl = document.getElementById('round-stamp-label');
+            const nameEl = document.getElementById('round-stamp-room-name');
+            const subEl = document.getElementById('round-stamp-sub');
+            const badgeEl = document.getElementById('round-stamp-badge');
+            if (!overlay || !centerEl || !labelEl || !nameEl || !subEl || !badgeEl) return;
+
+            if (roomCfg.id === 'lingue') {
+                centerEl.innerHTML = '<span class="text-base">🇬🇧</span><span class="text-base">🇫🇷</span><span class="text-base">🇪🇺</span>';
+                subEl.textContent = 'Lingue Inglese, Francese & eTwinning convalidate';
+            } else if (roomCfg.id === 'ingresso') {
+                centerEl.innerHTML = '<span>🎄🎨</span>';
+                subEl.textContent = 'Ingresso, quadri e albero di Natale convalidati';
+            } else if (roomCfg.id === 'scienze') {
+                centerEl.innerHTML = '<span>🧪🔬</span>';
+                subEl.textContent = 'Esperimenti e provette convalidati';
+            } else if (roomCfg.id === 'informatica') {
+                centerEl.innerHTML = '<span>💻🤖</span>';
+                subEl.textContent = 'Computer, 3D e mini-robot convalidati';
+            } else if (roomCfg.id === 'teatro') {
+                centerEl.innerHTML = '<span>🎭🎹</span>';
+                subEl.textContent = 'Teatro e orchestra convalidati';
+            } else if (roomCfg.id === 'umanistico') {
+                centerEl.innerHTML = '<span>📚🏛️</span>';
+                subEl.textContent = 'Cultura umanistica e storia atellana convalidati';
+            } else {
+                centerEl.innerHTML = '<span>🏀🏅</span>';
+                subEl.textContent = 'Attività motoria in palestra convalidata';
+            }
+
+            labelEl.textContent = roomCfg.nfcTitle.replace(/^TIMBRO\s+/i, '');
+            nameEl.textContent = roomCfg.name;
+
+            badgeEl.classList.remove('stamp-pop-anim');
+            void badgeEl.offsetWidth;
+            badgeEl.classList.add('stamp-pop-anim');
+
+            overlay.classList.remove('hidden');
+        }
+
+        function openInteractivePassportScreen(focusRoomId = null) {
+            const screenEl = document.getElementById('interactive-passport-screen');
+            const gridEl = document.getElementById('interactive-stamps-grid');
+            if (!screenEl || !gridEl) return;
+
+            gridEl.innerHTML = '';
+            const initialRoom = ROOMS_CONFIG.find((r) => r.id === (focusRoomId || selectedRoomId)) || ROOMS_CONFIG[0];
+
+            const showStampDetail = (room) => {
+                document.getElementById('detail-stamp-floor').textContent = `${room.floorLabel} • PIN NFC #${room.nfcPin}`;
+                document.getElementById('detail-stamp-title').textContent = `${room.name} (${room.nfcTitle})`;
+                document.getElementById('detail-stamp-desc').textContent = room.description;
+
+                gridEl.querySelectorAll('.interactive-stamp-card').forEach((card) => {
+                    if (card.dataset.roomId === room.id) {
+                        card.classList.add('ring-2', 'ring-amber-500', 'bg-amber-50/90');
+                    } else {
+                        card.classList.remove('ring-2', 'ring-amber-500', 'bg-amber-50/90');
+                    }
+                });
+            };
+
+            ROOMS_CONFIG.forEach((room, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.roomId = room.id;
+                btn.className = 'interactive-stamp-card text-left p-3 rounded-2xl border-2 border-emerald-500/70 bg-emerald-50/60 hover:bg-amber-50/90 transition shadow-sm flex items-start justify-between gap-2 relative overflow-hidden';
+                btn.innerHTML = `
+                    <div class="pr-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
+                            Tappa ${idx + 1} • ${room.floor === 2 ? '2° Piano' : 'Piano Terra'}
+                        </span>
+                        <p class="text-xs sm:text-sm font-black text-slate-900 leading-snug mt-0.5">${room.name}</p>
+                        <p class="text-[11px] text-slate-600 line-clamp-2 mt-0.5">${room.description}</p>
+                    </div>
+                    <div class="shrink-0 px-2 py-1 rounded-xl border-2 border-emerald-600 text-emerald-800 font-black text-[9px] uppercase tracking-wider transform rotate-3 bg-white/90 shadow-xs">
+                        ✓ TIMBRATO
+                    </div>
+                `;
+                btn.addEventListener('click', () => {
+                    playNfcBeep(true);
+                    showStampDetail(room);
+                });
+                gridEl.appendChild(btn);
+            });
+
+            showStampDetail(initialRoom);
+            document.getElementById('passport-modal').classList.add('hidden');
+            screenEl.classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // 3. FEEDBACK SONORO CON TONE.JS (LETTURA TAG NFC / PIN)
+        // =========================================================================
+        function playNfcBeep(isSuccess = true) {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    if (Tone.context.state !== 'running') {
+                        Tone.start();
+                    }
+                    const synth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.15 }
+                    }).toDestination();
+                    const now = Tone.now();
+                    if (isSuccess) {
+                        synth.triggerAttackRelease('C6', '16n', now);
+                        synth.triggerAttackRelease('G6', '16n', now + 0.11);
+                    } else {
+                        synth.triggerAttackRelease('E5', '16n', now);
+                    }
+                }
+            } catch (err) {
+                console.warn('Audio NFC non disponibile:', err);
+            }
+        }
+
+        function verifyEnteredPin() {
+            if (!selectedRoomId) return;
+            const roomCfg = ROOMS_CONFIG.find((r) => r.id === selectedRoomId);
+            if (!roomCfg) return;
+
+            const entered = document.getElementById('input-nfc-pin').value.trim();
+            if (entered === roomCfg.nfcPin) {
+                stampRoomNtag(roomCfg.id, 'PIN NFC');
+            } else {
+                playNfcBeep(false);
+                showToast(`❌ PIN errato per ${roomCfg.name}. Riprova o avvicina il Tag NFC.`);
             }
         }
 
@@ -1550,8 +840,8 @@
                 const stamped = collectedStamps.has(room.id);
                 const card = document.createElement('div');
                 card.className = stamped
-                    ? 'p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/80 flex items-center justify-between gap-2'
-                    : 'p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 opacity-80';
+                    ? 'p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/80 flex items-start justify-between gap-2'
+                    : 'p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-2 opacity-80';
 
                 card.innerHTML = `
                     <div>
@@ -1559,7 +849,9 @@
                         <p class="text-xs sm:text-sm font-extrabold text-slate-900">${room.name}</p>
                     </div>
                     <span class="px-2 py-1 rounded-xl text-[10px] font-extrabold ${
-                        stamped ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-200 text-slate-500'
+                        stamped
+                            ? 'bg-emerald-600 text-white shadow-sm'
+                            : 'bg-slate-200 text-slate-500'
                     }">
                         ${stamped ? '✓ TIMBRATO' : 'ATTESA'}
                     </span>
@@ -1586,11 +878,943 @@
             toastTimer = setTimeout(() => {
                 box.classList.remove('opacity-100', 'translate-y-0');
                 box.classList.add('opacity-0', '-translate-y-2');
-            }, 3200);
+            }, 3400);
         }
 
         // =========================================================================
-        // 9. EVENT LISTENERS
+        // 4. COSTRUZIONE SCENA 3D, SCALE, AMBIENTE ESTERNO E PARAMETRI URL NFC
+        // =========================================================================
+        function createFlagCanvasMesh(type) {
+            const fc = document.createElement('canvas');
+            fc.width = 160;
+            fc.height = 100;
+            const fctx = fc.getContext('2d');
+
+            if (type === 'uk') {
+                fctx.fillStyle = '#012169';
+                fctx.fillRect(0, 0, 160, 100);
+                fctx.strokeStyle = '#ffffff';
+                fctx.lineWidth = 18;
+                fctx.beginPath();
+                fctx.moveTo(0, 0); fctx.lineTo(160, 100);
+                fctx.moveTo(160, 0); fctx.lineTo(0, 100);
+                fctx.stroke();
+                fctx.strokeStyle = '#c8102e';
+                fctx.lineWidth = 9;
+                fctx.beginPath();
+                fctx.moveTo(0, 0); fctx.lineTo(160, 100);
+                fctx.moveTo(160, 0); fctx.lineTo(0, 100);
+                fctx.stroke();
+                fctx.fillStyle = '#ffffff';
+                fctx.fillRect(64, 0, 32, 100);
+                fctx.fillRect(0, 34, 160, 32);
+                fctx.fillStyle = '#c8102e';
+                fctx.fillRect(70, 0, 20, 100);
+                fctx.fillRect(0, 40, 160, 20);
+            } else if (type === 'fr') {
+                fctx.fillStyle = '#002654';
+                fctx.fillRect(0, 0, 53.3, 100);
+                fctx.fillStyle = '#ffffff';
+                fctx.fillRect(53.3, 0, 53.4, 100);
+                fctx.fillStyle = '#ce1126';
+                fctx.fillRect(106.7, 0, 53.3, 100);
+            } else {
+                fctx.fillStyle = '#003399';
+                fctx.fillRect(0, 0, 160, 100);
+                fctx.strokeStyle = '#ffcc00';
+                fctx.lineWidth = 3;
+                fctx.beginPath();
+                fctx.arc(80, 42, 22, 0, Math.PI * 2);
+                fctx.stroke();
+                fctx.fillStyle = '#fef08a';
+                fctx.font = '900 19px Inter, sans-serif';
+                fctx.textAlign = 'center';
+                fctx.fillText('eTwinning', 80, 84);
+            }
+
+            const tex = new THREE.CanvasTexture(fc);
+            return new THREE.Mesh(
+                new THREE.BoxGeometry(0.62, 0.4, 0.03),
+                new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 })
+            );
+        }
+
+        function createPaintingMesh(bgColor, accentColor, shapeType) {
+            const pc = document.createElement('canvas');
+            pc.width = 160;
+            pc.height = 120;
+            const pctx = pc.getContext('2d');
+            pctx.fillStyle = bgColor;
+            pctx.fillRect(0, 0, 160, 120);
+            pctx.strokeStyle = '#78350f';
+            pctx.lineWidth = 10;
+            pctx.strokeRect(5, 5, 150, 110);
+
+            pctx.fillStyle = accentColor;
+            if (shapeType === 'sun') {
+                pctx.beginPath();
+                pctx.arc(80, 62, 28, 0, Math.PI * 2);
+                pctx.fill();
+            } else if (shapeType === 'wave') {
+                pctx.beginPath();
+                pctx.moveTo(15, 78);
+                pctx.quadraticCurveTo(55, 32, 85, 68);
+                pctx.quadraticCurveTo(118, 102, 145, 54);
+                pctx.lineWidth = 10;
+                pctx.strokeStyle = accentColor;
+                pctx.stroke();
+            } else {
+                pctx.fillRect(36, 36, 42, 42);
+                pctx.beginPath();
+                pctx.arc(105, 64, 24, 0, Math.PI * 2);
+                pctx.fill();
+            }
+
+            return new THREE.Mesh(
+                new THREE.BoxGeometry(0.76, 0.56, 0.04),
+                new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(pc), roughness: 0.5 })
+            );
+        }
+
+        function populateRoomProps(roomCfg, group) {
+            const [w, , d] = roomCfg.size;
+
+            if (roomCfg.id === 'ingresso') {
+                // Doppia porta d'ingresso (1 e 2) trasparente sul fronte Sud della pianta
+                const glassDoorMat = new THREE.MeshStandardMaterial({
+                    color: 0xdbeafe,
+                    transparent: true,
+                    opacity: 0.35,
+                    roughness: 0.15,
+                    metalness: 0.1
+                });
+                const frameMat = new THREE.MeshStandardMaterial({
+                    color: 0x0284c7,
+                    roughness: 0.4
+                });
+
+                const door1 = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.85, 0.05), glassDoorMat);
+                door1.position.set(-0.55, 1.0, d / 2 - 0.1);
+                const door2 = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.85, 0.05), glassDoorMat);
+                door2.position.set(0.55, 1.0, d / 2 - 0.1);
+
+                const frame1 = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.89, 0.07), frameMat);
+                frame1.position.set(-0.55, 1.0, d / 2 - 0.1);
+                const frame1Inner = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.79, 0.08), glassDoorMat);
+                frame1Inner.position.set(-0.55, 1.0, d / 2 - 0.1);
+
+                const frame2 = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.89, 0.07), frameMat);
+                frame2.position.set(0.55, 1.0, d / 2 - 0.1);
+                const frame2Inner = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.79, 0.08), glassDoorMat);
+                frame2Inner.position.set(0.55, 1.0, d / 2 - 0.1);
+
+                const handle1 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.24, 0.12), frameMat);
+                handle1.position.set(-0.26, 0.98, d / 2 - 0.05);
+                const handle2 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.24, 0.12), frameMat);
+                handle2.position.set(0.26, 0.98, d / 2 - 0.05);
+
+                group.add(door1, door2, frame1, frame1Inner, frame2, frame2Inner, handle1, handle2);
+
+                // Quadri esposti lungo la parete posteriore
+                const p1 = createPaintingMesh('#fef3c7', '#ef4444', 'sun');
+                p1.position.set(-1.15, 1.55, -d / 2 + 0.14);
+
+                const p2 = createPaintingMesh('#e0f2fe', '#0284c7', 'wave');
+                p2.position.set(0.0, 1.55, -d / 2 + 0.14);
+
+                const p3 = createPaintingMesh('#fce7f3', '#9333ea', 'geo');
+                p3.position.set(1.15, 1.55, -d / 2 + 0.14);
+                group.add(p1, p2, p3);
+
+                // Albero di Natale decorato con palline animate e stella
+                const xmasTree = new THREE.Group();
+                xmasTree.position.set(-1.25, 0.14, 0.65);
+
+                const trunk = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.08, 0.1, 0.24, 10),
+                    new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 })
+                );
+                trunk.position.y = 0.12;
+                xmasTree.add(trunk);
+
+                const tierColors = [0x15803d, 0x16a34a, 0x22c55e];
+                [
+                    { r: 0.52, h: 0.58, y: 0.52 },
+                    { r: 0.38, h: 0.5, y: 0.9 },
+                    { r: 0.24, h: 0.42, y: 1.24 }
+                ].forEach((tier, idx) => {
+                    const cone = new THREE.Mesh(
+                        new THREE.ConeGeometry(tier.r, tier.h, 14),
+                        new THREE.MeshStandardMaterial({ color: tierColors[idx], roughness: 0.65 })
+                    );
+                    cone.position.y = tier.y;
+                    cone.castShadow = true;
+                    xmasTree.add(cone);
+                });
+
+                const ornamentColors = [0xef4444, 0xfacc15, 0x38bdf8, 0xf43f5e];
+                for (let o = 0; o < 8; o++) {
+                    const angle = (o / 8) * Math.PI * 2;
+                    const rad = o < 4 ? 0.36 : 0.24;
+                    const oy = o < 4 ? 0.58 : 0.94;
+                    const ball = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.045, 10, 10),
+                        new THREE.MeshStandardMaterial({
+                            color: ornamentColors[o % ornamentColors.length],
+                            emissive: ornamentColors[o % ornamentColors.length],
+                            emissiveIntensity: 0.45,
+                            roughness: 0.25
+                        })
+                    );
+                    ball.position.set(Math.cos(angle) * rad, oy, Math.sin(angle) * rad);
+                    xmasTree.add(ball);
+                    animatedProps.christmasOrnaments.push(ball);
+                }
+
+                const star = new THREE.Mesh(
+                    new THREE.OctahedronGeometry(0.11, 0),
+                    new THREE.MeshStandardMaterial({
+                        color: 0xfde047,
+                        emissive: 0xfacc15,
+                        emissiveIntensity: 0.85
+                    })
+                );
+                star.position.y = 1.52;
+                xmasTree.add(star);
+                animatedProps.christmasOrnaments.push(star);
+
+                group.add(xmasTree);
+
+                // Tavolo accoglienza con colori e pennelli
+                const desk = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.4, 0.72, 0.7),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
+                );
+                desk.position.set(0.65, 0.45, 0.35);
+                desk.castShadow = true;
+                group.add(desk);
+
+            } else if (roomCfg.id === 'scienze') {
+                // Bancone esperimenti con provette colorate e microscopio
+                const bench = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.1, 0.76, 0.82),
+                    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45 })
+                );
+                bench.position.set(0, 0.45, 0.15);
+                bench.castShadow = true;
+                group.add(bench);
+
+                const tubeColors = [0x10b981, 0x06b6d4, 0x8b5cf6, 0xf59e0b];
+                tubeColors.forEach((col, i) => {
+                    const tx = -0.65 + i * 0.26;
+                    const tube = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.045, 0.045, 0.28, 12),
+                        new THREE.MeshStandardMaterial({
+                            color: col,
+                            emissive: col,
+                            emissiveIntensity: 0.3,
+                            roughness: 0.2
+                        })
+                    );
+                    tube.position.set(tx, 0.96, 0.15);
+                    group.add(tube);
+                    animatedProps.scienceBubbles.push(tube);
+                });
+
+                const microBase = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.24, 0.06, 0.24),
+                    new THREE.MeshStandardMaterial({ color: 0x334155 })
+                );
+                microBase.position.set(0.68, 0.86, 0.15);
+                const microArm = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.07, 0.34, 0.07),
+                    new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
+                );
+                microArm.position.set(0.68, 1.05, 0.07);
+                group.add(microBase, microArm);
+
+                const lim = new THREE.Mesh(
+                    new THREE.BoxGeometry(w * 0.62, 1.05, 0.08),
+                    new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0d9488, emissiveIntensity: 0.4 })
+                );
+                lim.position.set(0, 1.55, -d / 2 + 0.16);
+                animatedProps.limScreens.push(lim);
+                group.add(lim);
+
+            } else if (roomCfg.id === 'lingue') {
+                // Tre bandiere: Inglese (UK), Francese (FR) ed eTwinning
+                const flagSpecs = [
+                    { type: 'uk', x: -0.92, y: 1.55 },
+                    { type: 'fr', x: 0.0, y: 1.55 },
+                    { type: 'etwinning', x: 0.92, y: 1.55 }
+                ];
+                flagSpecs.forEach((sp, idx) => {
+                    const pole = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.016, 0.016, 0.85, 8),
+                        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6, roughness: 0.3 })
+                    );
+                    pole.position.set(sp.x, sp.y - 0.15, -d / 2 + 0.22);
+
+                    const flag = createFlagCanvasMesh(sp.type);
+                    flag.position.set(sp.x, sp.y + 0.04, -d / 2 + 0.22);
+                    group.add(pole, flag);
+                    animatedProps.flags.push({ mesh: flag, phase: idx * 1.1 });
+                });
+
+                const desk = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.8, 0.76, 0.72),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+                );
+                desk.position.set(0, 0.45, 0.35);
+                group.add(desk);
+
+            } else if (roomCfg.id === 'teatro') {
+                const stage = new THREE.Mesh(
+                    new THREE.BoxGeometry(w - 0.7, 0.36, 1.25),
+                    new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.6 })
+                );
+                stage.position.set(0, 0.25, -d / 2 + 0.78);
+                group.add(stage);
+
+                const piano = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.1, 0.46, 0.75),
+                    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25 })
+                );
+                piano.position.set(-1.1, 0.66, -d / 2 + 0.78);
+                group.add(piano);
+                animatedProps.theaterProps.push(piano);
+
+                const drum = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.28, 0.28, 0.32, 14),
+                    new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 })
+                );
+                drum.rotation.x = Math.PI / 2;
+                drum.position.set(1.15, 0.58, -d / 2 + 0.78);
+                group.add(drum);
+                animatedProps.theaterProps.push(drum);
+
+            } else if (roomCfg.id === 'umanistico') {
+                const shelf = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.2, 1.45, 0.35),
+                    new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.65 })
+                );
+                shelf.position.set(0, 0.82, -d / 2 + 0.25);
+                group.add(shelf);
+
+                const desk = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.6, 0.76, 0.75),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+                );
+                desk.position.set(0, 0.45, 0.4);
+                group.add(desk);
+
+            } else if (roomCfg.id === 'palestra') {
+                const backboard = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.3, 0.85, 0.08),
+                    new THREE.MeshStandardMaterial({ color: 0xffffff })
+                );
+                backboard.position.set(0, 2.35, -d / 2 + 0.22);
+
+                const ball = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.24, 16, 16),
+                    new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.45 })
+                );
+                ball.position.set(0, 0.65, 0.3);
+                ball.castShadow = true;
+                animatedProps.basketball = ball;
+                group.add(backboard, ball);
+
+            } else if (roomCfg.id === 'informatica') {
+                // Computer su postazioni, stampante 3D e mini-robot animato
+                [-1.35, 0.0, 1.35].forEach((tx) => {
+                    const pcDesk = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.05, 0.76, 0.74),
+                        new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+                    );
+                    pcDesk.position.set(tx, 0.45, -0.55);
+
+                    const monitor = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.58, 0.38, 0.05),
+                        new THREE.MeshStandardMaterial({
+                            color: 0x0f172a,
+                            emissive: 0x10b981,
+                            emissiveIntensity: 0.35
+                        })
+                    );
+                    monitor.position.set(tx, 1.06, -0.66);
+
+                    const keyboard = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.38, 0.03, 0.14),
+                        new THREE.MeshStandardMaterial({ color: 0x334155 })
+                    );
+                    keyboard.position.set(tx, 0.85, -0.42);
+
+                    group.add(pcDesk, monitor, keyboard);
+                });
+
+                const printHead = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.16, 0.12, 0.16),
+                    new THREE.MeshStandardMaterial({ color: 0xf59e0b })
+                );
+                printHead.position.set(-1.35, 1.15, -0.55);
+                animatedProps.printHead = printHead;
+
+                const robot = new THREE.Group();
+                const robotBody = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.42, 0.24, 0.42),
+                    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 })
+                );
+                robotBody.position.y = 0.16;
+                const robotEye = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.065, 10, 10),
+                    new THREE.MeshStandardMaterial({
+                        color: 0xfef08a,
+                        emissive: 0xfacc15,
+                        emissiveIntensity: 0.75
+                    })
+                );
+                robotEye.position.set(0, 0.18, 0.22);
+                robot.add(robotBody, robotEye);
+                robot.position.set(0, 0.14, 0.95);
+                animatedProps.miniRobot = robot;
+
+                group.add(printHead, robot);
+            }
+        }
+
+        function buildExteriorEnvironment() {
+            const exteriorGroup = new THREE.Group();
+
+            // Prato verde e aiuole colorate per un giardino accogliente
+            const flowerBeds = [
+                { x: -1.6, z: 4.3, w: 2.2, d: 1.5, color: 0x22c55e },
+                { x: 5.4, z: 4.3, w: 2.4, d: 1.5, color: 0x16a34a },
+                { x: 8.6, z: 4.3, w: 2.2, d: 1.5, color: 0x22c55e },
+                { x: -3.2, z: 7.4, w: 2.8, d: 1.4, color: 0x16a34a }
+            ];
+            flowerBeds.forEach((bed, idx) => {
+                const bedMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(bed.w, 0.16, bed.d),
+                    new THREE.MeshStandardMaterial({ color: bed.color, roughness: 0.72 })
+                );
+                bedMesh.position.set(bed.x, -0.19, bed.z);
+                bedMesh.receiveShadow = true;
+                exteriorGroup.add(bedMesh);
+
+                const bloomColors = [0xf43f5e, 0xfbbf24, 0x38bdf8, 0xa855f7];
+                for (let f = 0; f < 4; f++) {
+                    const flower = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.11, 8, 8),
+                        new THREE.MeshStandardMaterial({
+                            color: bloomColors[(idx + f) % bloomColors.length],
+                            roughness: 0.45
+                        })
+                    );
+                    flower.position.set(
+                        bed.x - bed.w * 0.32 + f * (bed.w * 0.21),
+                        -0.08,
+                        bed.z + (f % 2 === 0 ? -0.25 : 0.25)
+                    );
+                    exteriorGroup.add(flower);
+                }
+            });
+
+            // Cortile e viale d'ingresso allineato alle porte 1 e 2 dell'Ingresso / Lab. Artistico
+            const frontPlaza = new THREE.Mesh(
+                new THREE.BoxGeometry(22, 0.12, 8.5),
+                new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.65 })
+            );
+            frontPlaza.position.set(1.2, -0.22, 6.2);
+            frontPlaza.receiveShadow = true;
+            exteriorGroup.add(frontPlaza);
+
+            const entrancePath = new THREE.Mesh(
+                new THREE.BoxGeometry(2.6, 0.14, 6.8),
+                new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.55 })
+            );
+            entrancePath.position.set(1.9, -0.2, 6.2);
+            entrancePath.receiveShadow = true;
+            exteriorGroup.add(entrancePath);
+
+            // Scritta "Novio Atellano" all'ingresso
+            const signCanvas = document.createElement('canvas');
+            signCanvas.width = 512;
+            signCanvas.height = 96;
+            const sctx = signCanvas.getContext('2d');
+            sctx.fillStyle = '#0f172a';
+            sctx.fillRect(0, 0, 512, 96);
+            sctx.strokeStyle = '#fbbf24';
+            sctx.lineWidth = 6;
+            sctx.strokeRect(4, 4, 504, 88);
+            sctx.fillStyle = '#fef08a';
+            sctx.font = '800 28px Inter, sans-serif';
+            sctx.textAlign = 'center';
+            sctx.fillText('NOVIO ATELLANO • INGRESSO', 256, 58);
+
+            const entranceSign = new THREE.Mesh(
+                new THREE.BoxGeometry(4.2, 0.54, 0.24),
+                new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(signCanvas) })
+            );
+            entranceSign.position.set(1.9, 1.65, 9.6);
+            exteriorGroup.add(entranceSign);
+
+            // Alberi del parco
+            const treePositions = [
+                [-11.5, -4.5, 1.15],
+                [-12.2, 1.0, 1.3],
+                [-11.0, 7.8, 1.1],
+                [-1.5, 7.6, 1.05],
+                [5.8, 7.4, 1.15],
+                [10.8, 6.2, 1.25],
+                [11.6, 0.5, 1.1],
+                [11.2, -5.2, 1.3],
+                [-5.5, -6.5, 1.2],
+                [2.5, -6.8, 1.15],
+                [8.5, -6.4, 1.05]
+            ];
+            const foliagePalette = [0x16a34a, 0x22c55e, 0x15803d, 0x84cc16];
+
+            treePositions.forEach(([tx, tz, scale], idx) => {
+                const treeGroup = new THREE.Group();
+                treeGroup.position.set(tx, -0.22, tz);
+                treeGroup.scale.setScalar(scale);
+
+                const trunk = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.18, 0.28, 1.65, 10),
+                    new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })
+                );
+                trunk.position.y = 0.82;
+                trunk.castShadow = true;
+
+                const crownGroup = new THREE.Group();
+                crownGroup.position.y = 1.95;
+
+                const crownBottom = new THREE.Mesh(
+                    new THREE.DodecahedronGeometry(0.95, 1),
+                    new THREE.MeshStandardMaterial({ color: foliagePalette[idx % foliagePalette.length], roughness: 0.75 })
+                );
+                crownBottom.castShadow = true;
+
+                const crownTop = new THREE.Mesh(
+                    new THREE.DodecahedronGeometry(0.68, 1),
+                    new THREE.MeshStandardMaterial({ color: foliagePalette[(idx + 1) % foliagePalette.length], roughness: 0.7 })
+                );
+                crownTop.position.set(0.15, 0.65, 0.1);
+                crownTop.castShadow = true;
+
+                crownGroup.add(crownBottom, crownTop);
+                treeGroup.add(trunk, crownGroup);
+                animatedProps.treeCrowns.push(crownGroup);
+                exteriorGroup.add(treeGroup);
+            });
+
+            scene.add(exteriorGroup);
+        }
+
+        function buildStaircaseToSecondFloor() {
+            const stairsGroup = new THREE.Group();
+            const stepCount = 14;
+            const totalHeight = 3.2;
+            const stepH = totalHeight / stepCount;
+            const stepD = 0.24;
+            const stairW = 1.2;
+
+            const stepMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55 });
+            const railMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.5, roughness: 0.3 });
+
+            // Posizionate nell'angolo Nord-Est del vano scale (lontane dal Laboratorio Linguistico a Sud-Est)
+            const stairX = 8.4;
+            const startZ = -1.6;
+
+            for (let i = 0; i < stepCount; i++) {
+                const step = new THREE.Mesh(
+                    new THREE.BoxGeometry(stairW, stepH * (i + 1), stepD),
+                    stepMat
+                );
+                step.position.set(stairX, (stepH * (i + 1)) / 2, startZ - i * stepD);
+                step.castShadow = true;
+                step.receiveShadow = true;
+                stairsGroup.add(step);
+            }
+
+            [-stairW / 2 + 0.06, stairW / 2 - 0.06].forEach((offsetX) => {
+                const rail = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.06, 0.07, stepCount * stepD + 0.35),
+                    railMat
+                );
+                rail.position.set(stairX + offsetX, totalHeight / 2 + 0.72, startZ - (stepCount * stepD) / 2);
+                rail.rotation.x = Math.atan2(totalHeight, stepCount * stepD);
+                stairsGroup.add(rail);
+            });
+
+            scene.add(stairsGroup);
+        }
+
+        function createWalkerAvatar(shirtColor, pantsColor, hairColor, isChild = false) {
+            const person = new THREE.Group();
+            const scale = isChild ? 0.78 : 1.0;
+
+            const legMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.7 });
+            const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, 0.48, 8), legMat);
+            legL.position.set(-0.075, 0.24, 0);
+            legL.castShadow = true;
+
+            const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, 0.48, 8), legMat);
+            legR.position.set(0.075, 0.24, 0);
+            legR.castShadow = true;
+
+            const torso = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.14, 0.12, 0.48, 10),
+                new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.55 })
+            );
+            torso.position.y = 0.70;
+            torso.castShadow = true;
+
+            const armMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.6 });
+            const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.4, 8), armMat);
+            armL.position.set(-0.18, 0.68, 0);
+            armL.castShadow = true;
+
+            const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.4, 8), armMat);
+            armR.position.set(0.18, 0.68, 0);
+            armR.castShadow = true;
+
+            const head = new THREE.Mesh(
+                new THREE.SphereGeometry(0.12, 12, 12),
+                new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.5 })
+            );
+            head.position.y = 1.07;
+            head.castShadow = true;
+
+            const hair = new THREE.Mesh(
+                new THREE.SphereGeometry(0.126, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
+                new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.8 })
+            );
+            hair.position.y = 1.08;
+
+            person.add(legL, legR, torso, armL, armR, head, hair);
+            person.scale.setScalar(scale);
+
+            return {
+                group: person,
+                legL,
+                legR,
+                armL,
+                armR
+            };
+        }
+
+        function spawnWalkingVisitors() {
+            const walkersConfig = [
+                {
+                    shirt: 0x0284c7, pants: 0x1e293b, hair: 0x451a03, isChild: false,
+                    floor: 0, baseY: 0.08, speed: 0.085, phase: 0.0,
+                    waypoints: [
+                        new THREE.Vector3(-6.2, 0.08, 0.2),
+                        new THREE.Vector3(6.2, 0.08, 0.2)
+                    ]
+                },
+                {
+                    shirt: 0xf59e0b, pants: 0x1d4ed8, hair: 0x0f172a, isChild: true,
+                    floor: 0, baseY: 0.08, speed: 0.095, phase: 1.7,
+                    waypoints: [
+                        new THREE.Vector3(5.8, 0.08, 0.55),
+                        new THREE.Vector3(-5.2, 0.08, 0.55)
+                    ]
+                },
+                {
+                    shirt: 0xec4899, pants: 0x2563eb, hair: 0x78350f, isChild: true,
+                    floor: 0, baseY: 0.08, speed: 0.1, phase: 2.2,
+                    waypoints: [
+                        new THREE.Vector3(-4.2, 0.08, 0.35),
+                        new THREE.Vector3(4.8, 0.08, 0.35)
+                    ]
+                },
+                {
+                    shirt: 0xe11d48, pants: 0x334155, hair: 0x78350f, isChild: false,
+                    floor: 0, baseY: 0.08, speed: 0.075, phase: 2.9,
+                    waypoints: [
+                        new THREE.Vector3(1.8, 0.08, 2.4),
+                        new THREE.Vector3(1.8, 0.08, -1.8),
+                        new THREE.Vector3(4.5, 0.08, -1.8)
+                    ]
+                },
+                {
+                    shirt: 0x10b981, pants: 0x1e293b, hair: 0x292524, isChild: false,
+                    floor: 0, baseY: 0.08, speed: 0.08, phase: 0.9,
+                    waypoints: [
+                        new THREE.Vector3(-4.6, 0.08, 3.2),
+                        new THREE.Vector3(-4.6, 0.08, 0.2),
+                        new THREE.Vector3(-1.5, 0.08, 0.2)
+                    ]
+                },
+                {
+                    shirt: 0x38bdf8, pants: 0x1e3a8a, hair: 0x92400e, isChild: true,
+                    floor: 0, baseY: -0.12, speed: 0.09, phase: 1.1,
+                    waypoints: [
+                        new THREE.Vector3(2.1, -0.12, 8.2),
+                        new THREE.Vector3(2.1, 0.08, 2.2),
+                        new THREE.Vector3(2.1, 0.08, 0.45)
+                    ]
+                },
+                {
+                    shirt: 0x16a34a, pants: 0x1e293b, hair: 0x0f172a, isChild: true,
+                    floor: 2, baseY: 5.8, speed: 0.09, phase: 1.3,
+                    waypoints: [
+                        new THREE.Vector3(3.6, 5.8, -0.4),
+                        new THREE.Vector3(7.4, 5.8, -0.4)
+                    ]
+                },
+                {
+                    shirt: 0xf97316, pants: 0x334155, hair: 0x451a03, isChild: true,
+                    floor: 2, baseY: 5.8, speed: 0.085, phase: 2.6,
+                    waypoints: [
+                        new THREE.Vector3(7.2, 5.8, -0.15),
+                        new THREE.Vector3(3.8, 5.8, -0.15)
+                    ]
+                }
+            ];
+
+            walkersConfig.forEach((cfg) => {
+                const avatar = createWalkerAvatar(cfg.shirt, cfg.pants, cfg.hair, cfg.isChild);
+                avatar.group.position.copy(cfg.waypoints[0]);
+                scene.add(avatar.group);
+
+                animatedProps.visitors.push({
+                    ...avatar,
+                    waypoints: cfg.waypoints,
+                    floor: cfg.floor,
+                    baseY: cfg.baseY,
+                    speed: cfg.speed,
+                    phase: cfg.phase
+                });
+            });
+        }
+
+        function handleNfcUrlParams() {
+            const rawQuery = window.location.search.replace(/^\?/, '');
+            const rawHash = window.location.hash.replace(/^#/, '');
+            const combined = [rawQuery, rawHash].filter(Boolean).join('&');
+            if (!combined) return;
+
+            const params = new URLSearchParams(combined);
+            const roomParam = (params.get('room') || '').trim().toLowerCase();
+            const pinParam = (params.get('pin') || '').trim();
+
+            if (!roomParam && !pinParam) return;
+
+            let targetRoom = ROOMS_CONFIG.find((r) => r.id.toLowerCase() === roomParam);
+            if (!targetRoom && pinParam) {
+                targetRoom = ROOMS_CONFIG.find((r) => String(r.nfcPin) === pinParam);
+            }
+
+            if (targetRoom) {
+                const welcomeOverlay = document.getElementById('welcome-overlay');
+                if (welcomeOverlay) {
+                    welcomeOverlay.classList.add('hidden', 'opacity-0', 'pointer-events-none');
+                }
+                selectRoom(targetRoom.id);
+
+                if (pinParam && String(targetRoom.nfcPin) === pinParam) {
+                    stampRoomNtag(targetRoom.id, 'TAG NFC');
+                } else {
+                    showToast(`📍 ${targetRoom.name}: inserisci il PIN NFC per convalidare il timbro.`);
+                }
+            }
+
+            try {
+                const cleanUrl = window.location.origin + window.location.pathname;
+                window.history.replaceState({}, document.title, cleanUrl);
+            } catch (e) {}
+        }
+
+        function handleSceneTap(clientX, clientY) {
+            const w = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0, 320);
+            const h = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0, 320);
+            mouse.x = (clientX / w) * 2 - 1;
+            mouse.y = -(clientY / h) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(clickableMeshes, false);
+
+            if (intersects.length > 0) {
+                const hit = intersects[0].object;
+                const { roomId } = hit.userData || {};
+                if (roomId) {
+                    selectRoom(roomId);
+                }
+            }
+        }
+
+        function initScene() {
+            const canvas = document.getElementById('school-canvas');
+            const w = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0, 320);
+            const h = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0, 320);
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x9ecae8);
+            scene.fog = new THREE.FogExp2(0x9ecae8, 0.0025);
+            camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 160);
+
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.0;
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            const ambientLight = new THREE.AmbientLight(0xfffbeb, 0.78);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffedd5, 1.08);
+            dirLight.position.set(16, 26, 18);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            const lawnMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(44, 0.24, 36),
+                new THREE.MeshStandardMaterial({ color: 0x6ee7b7, roughness: 0.82 })
+            );
+            lawnMesh.position.set(0, -0.34, 1.0);
+            lawnMesh.receiveShadow = true;
+            scene.add(lawnMesh);
+
+            const mainWingBase = new THREE.Mesh(
+                new THREE.BoxGeometry(17.5, 0.32, 8.6),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 })
+            );
+            mainWingBase.position.set(1.2, -0.16, -0.5);
+            mainWingBase.receiveShadow = true;
+            scene.add(mainWingBase);
+
+            const gymWingBase = new THREE.Mesh(
+                new THREE.BoxGeometry(5.4, 0.32, 6.0),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 })
+            );
+            gymWingBase.position.set(-6.4, -0.16, 5.2);
+            gymWingBase.receiveShadow = true;
+            scene.add(gymWingBase);
+
+            // Corridoio centrale che collega Umanistico, Teatro, Ingresso, Scienze e Linguistico
+            const corridorMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(15.2, 0.1, 1.1),
+                new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.55 })
+            );
+            corridorMesh.position.set(1.6, 0.05, -0.35);
+            corridorMesh.receiveShadow = true;
+            scene.add(corridorMesh);
+
+            // Locali di servizio tra Palestra e blocco centrale (come nella pianta)
+            const serviceBlock = new THREE.Mesh(
+                new THREE.BoxGeometry(2.4, 2.3, 3.2),
+                new THREE.MeshStandardMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.52, roughness: 0.55 })
+            );
+            serviceBlock.position.set(-6.4, 1.15, 1.4);
+            scene.add(serviceBlock);
+
+            secondFloorDeck = new THREE.Group();
+            const deckSlab = new THREE.Mesh(
+                new THREE.BoxGeometry(6.6, 0.22, 4.8),
+                new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.55 })
+            );
+            deckSlab.position.set(5.4, 5.68, -1.8);
+            deckSlab.receiveShadow = true;
+            secondFloorDeck.add(deckSlab);
+            scene.add(secondFloorDeck);
+
+            buildStaircaseToSecondFloor();
+
+            ROOMS_CONFIG.forEach((roomCfg) => {
+                const group = new THREE.Group();
+                group.position.set(roomCfg.pos[0], roomCfg.pos[1], roomCfg.pos[2]);
+                group.userData = { baseY: roomCfg.pos[1], floor: roomCfg.floor, roomId: roomCfg.id };
+
+                const [rw, rh, rd] = roomCfg.size;
+
+                const floorMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(rw, 0.14, rd),
+                    new THREE.MeshStandardMaterial({ color: roomCfg.color, roughness: 0.65 })
+                );
+                floorMesh.position.y = 0.07;
+                floorMesh.receiveShadow = true;
+                floorMesh.userData = { type: 'room', roomId: roomCfg.id };
+                clickableMeshes.push(floorMesh);
+                group.add(floorMesh);
+
+                const wallMat = new THREE.MeshStandardMaterial({
+                    color: 0xffffff,
+                    transparent: true,
+                    opacity: 0.34,
+                    roughness: 0.3
+                });
+
+                const backWall = new THREE.Mesh(new THREE.BoxGeometry(rw, rh, 0.12), wallMat);
+                backWall.position.set(0, rh / 2, -rd / 2 + 0.06);
+                backWall.userData = { type: 'room', roomId: roomCfg.id };
+                clickableMeshes.push(backWall);
+
+                const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, rh, rd), wallMat);
+                leftWall.position.set(-rw / 2 + 0.06, rh / 2, 0);
+
+                const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, rh, rd), wallMat);
+                rightWall.position.set(rw / 2 - 0.06, rh / 2, 0);
+
+                group.add(backWall, leftWall, rightWall);
+
+                const signCanvas = document.createElement('canvas');
+                signCanvas.width = 512;
+                signCanvas.height = 96;
+                const sctx = signCanvas.getContext('2d');
+                sctx.fillStyle = '#0f172a';
+                sctx.fillRect(0, 0, 512, 96);
+                sctx.strokeStyle = roomCfg.accentColor;
+                sctx.lineWidth = 8;
+                sctx.strokeRect(4, 4, 504, 88);
+                sctx.fillStyle = '#ffffff';
+                sctx.font = '900 28px Inter, sans-serif';
+                sctx.textAlign = 'center';
+                sctx.fillText(roomCfg.name.toUpperCase(), 256, 58);
+
+                const signTex = new THREE.CanvasTexture(signCanvas);
+                const signMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(rw * 0.92, 0.44, 0.08),
+                    new THREE.MeshStandardMaterial({
+                        map: signTex,
+                        emissive: 0xffffff,
+                        emissiveMap: signTex,
+                        emissiveIntensity: 0.24,
+                        roughness: 0.35
+                    })
+                );
+                signMesh.position.set(0, rh + 0.22, -rd / 2 + 0.1);
+                signMesh.userData = { type: 'room', roomId: roomCfg.id };
+                clickableMeshes.push(signMesh);
+                group.add(signMesh);
+
+                populateRoomProps(roomCfg, group);
+                roomGroups[roomCfg.id] = group;
+                scene.add(group);
+            });
+
+            buildExteriorEnvironment();
+            spawnWalkingVisitors();
+            loadStamps();
+            document.getElementById('stamp-counter').textContent = collectedStamps.size;
+            setupEventListeners();
+            renderPassportGrid();
+            handleNfcUrlParams();
+
+            if (collectedStamps.size === ROOMS_CONFIG.length) {
+                openInteractivePassportScreen();
+            }
+        }
+
+        // =========================================================================
+        // 5. EVENT LISTENERS (MOUSE, TOUCH, UI & WEB NFC)
         // =========================================================================
         function setupEventListeners() {
             const canvas = document.getElementById('school-canvas');
@@ -1684,13 +1908,10 @@
                 });
             });
 
-            document.getElementById('btn-prev-room').addEventListener('click', () => stepRoom(-1));
-            document.getElementById('btn-next-room').addEventListener('click', () => stepRoom(1));
-
             document.getElementById('btn-toggle-exploded').addEventListener('click', () => {
                 isExploded = !isExploded;
-                document.getElementById('exploded-label').textContent = isExploded ? 'Unisci Piani' : 'Esplodi Piani';
-                showToast(isExploded ? '🏢 Vista esplosa: 2° Piano sollevato' : '🏫 Vista architettonica compatta');
+                document.getElementById('exploded-label').textContent = isExploded ? 'Compatta Aule' : 'Esplodi Aule';
+                showToast(isExploded ? '🧩 Vista esplosa: tutte le aule allontanate per ispezione' : '🏫 Vista compatta: aule riallineate alla pianta');
             });
 
             document.getElementById('btn-reset-camera').addEventListener('click', () => {
@@ -1702,7 +1923,7 @@
                 cameraState.targetTheta = 0.42;
                 cameraState.targetPhi = 0.92;
                 cameraState.targetRadius = 26.5;
-                cameraState.targetLookAt.set(0.5, 1.8, 1.4);
+                cameraState.targetLookAt.set(0.5, 1.8, 1.2);
             });
 
             const welcomeOverlay = document.getElementById('welcome-overlay');
@@ -1723,26 +1944,61 @@
                 document.getElementById('room-card').classList.add('hidden');
             });
 
-            document.getElementById('btn-validate-pin').addEventListener('click', () => {
-                if (selectedRoomId) {
-                    validateRoomPinCode(selectedRoomId);
+            document.getElementById('btn-verify-pin').addEventListener('click', verifyEnteredPin);
+
+            document.getElementById('input-nfc-pin').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    verifyEnteredPin();
                 }
             });
 
-            document.getElementById('input-pin-code').addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && selectedRoomId) {
-                    e.preventDefault();
-                    validateRoomPinCode(selectedRoomId);
-                }
+            document.getElementById('btn-copy-nfc').addEventListener('click', () => {
+                if (!selectedRoomId) return;
+                const roomCfg = ROOMS_CONFIG.find((r) => r.id === selectedRoomId);
+                if (!roomCfg) return;
+                const tempInput = document.createElement('textarea');
+                tempInput.value = roomCfg.nfcUri;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast('📋 URL del Tag NFC copiato negli appunti!');
             });
 
-            document.getElementById('btn-nfc-reader-card').addEventListener('click', () => {
-                activateWebNfcReader();
+            document.getElementById('btn-close-stamp-anim').addEventListener('click', () => {
+                document.getElementById('stamp-animation-overlay').classList.add('hidden');
             });
 
             document.getElementById('btn-open-passport').addEventListener('click', () => {
+                if (collectedStamps.size === ROOMS_CONFIG.length) {
+                    openInteractivePassportScreen();
+                    return;
+                }
                 renderPassportGrid();
                 document.getElementById('passport-modal').classList.remove('hidden');
+            });
+
+            document.getElementById('btn-close-interactive-passport').addEventListener('click', () => {
+                document.getElementById('interactive-passport-screen').classList.add('hidden');
+            });
+
+            document.getElementById('btn-interactive-back-3d').addEventListener('click', () => {
+                document.getElementById('interactive-passport-screen').classList.add('hidden');
+            });
+
+            document.getElementById('btn-copy-passport-summary').addEventListener('click', () => {
+                const summary = [
+                    '🛂 PASSAPORTO UFFICIALE OPEN DAY - I.C. "NOVIO ATELLANO" (FRATTAMINORE)',
+                    '✅ Percorso completato con successo: 7/7 Laboratori timbrati via NFC!',
+                    ...ROOMS_CONFIG.map((r, i) => `${i + 1}. ${r.name} (${r.floor === 2 ? '2° Piano' : 'Piano Terra'}) - Convalidato`)
+                ].join('\n');
+                const tempInput = document.createElement('textarea');
+                tempInput.value = summary;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast('📋 Attestato del Passaporto copiato negli appunti!');
             });
 
             document.getElementById('btn-close-passport').addEventListener('click', () => {
@@ -1751,23 +2007,73 @@
 
             document.getElementById('btn-reset-stamps').addEventListener('click', () => {
                 collectedStamps.clear();
-                passportOpenedForCompletion = false;
                 saveStamps();
                 document.getElementById('stamp-counter').textContent = '0';
                 if (selectedRoomId) updateCardNfcStatus(selectedRoomId);
                 renderPassportGrid();
-                showToast('🔄 Passaporto azzerato.');
+                showToast('🔄 Passaporto NFC azzerato.');
             });
 
             document.getElementById('btn-web-nfc-scan').addEventListener('click', async () => {
-                await activateWebNfcReader();
+                if (!('NDEFReader' in window)) {
+                    showToast('ℹ️ Avvicina il telefono al Tag NFC oppure inserisci il PIN a 4 cifre nell\'aula.');
+                    return;
+                }
+                try {
+                    const ndef = new NDEFReader();
+                    await ndef.scan();
+                    showToast('📡 Lettore Web NFC attivo! Avvicina lo smartphone al Tag NFC del laboratorio.');
+                    ndef.onreading = (event) => {
+                        const decoder = new TextDecoder();
+                        for (const record of event.message.records) {
+                            const rawData = decoder.decode(record.data).trim();
+                            const matchedRoom = ROOMS_CONFIG.find((r) => {
+                                const hasPin = rawData.includes(r.nfcPin);
+                                const hasRoom = rawData.toLowerCase().includes(r.id.toLowerCase());
+                                return hasPin && (hasRoom || rawData === r.nfcPin);
+                            });
+                            if (matchedRoom) {
+                                selectRoom(matchedRoom.id);
+                                stampRoomNtag(matchedRoom.id, 'TAG NFC');
+                            }
+                        }
+                    };
+                } catch (err) {
+                    showToast('⚠️ Permesso NFC non disponibile.');
+                }
             });
 
             window.addEventListener('resize', () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
+                const w = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0, 320);
+                const h = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0, 320);
+                camera.aspect = w / h;
                 camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setSize(w, h);
             });
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === STORAGE_KEY) {
+                    syncStampsFromStorage();
+                }
+            });
+
+            window.addEventListener('focus', () => {
+                syncStampsFromStorage();
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    syncStampsFromStorage();
+                }
+            });
+
+            if (syncChannel) {
+                syncChannel.onmessage = (event) => {
+                    if (event.data && event.data.type === 'STAMPS_UPDATED') {
+                        syncStampsFromStorage();
+                    }
+                };
+            }
         }
 
         // =========================================================================
@@ -1788,7 +2094,16 @@
             camera.lookAt(cameraState.lookAt);
 
             const explodedOffset = isExploded ? 2.6 : 0;
+            const roomSpread = isExploded ? 1.32 : 1.0;
             Object.values(roomGroups).forEach((grp) => {
+                const baseX = grp.userData.baseX ?? grp.position.x;
+                const baseZ = grp.userData.baseZ ?? grp.position.z;
+                grp.userData.baseX = baseX;
+                grp.userData.baseZ = baseZ;
+
+                grp.position.x += (baseX * roomSpread - grp.position.x) * 0.08;
+                grp.position.z += (baseZ * roomSpread - grp.position.z) * 0.08;
+
                 const targetY = grp.userData.baseY + (grp.userData.floor === 2 ? explodedOffset : 0);
                 grp.position.y += (targetY - grp.position.y) * 0.08;
             });
@@ -1796,61 +2111,43 @@
                 secondFloorDeck.position.y += (explodedOffset - secondFloorDeck.position.y) * 0.08;
             }
 
-            const boost = (roomId) => (selectedRoomId === roomId ? 2.2 : 1.0);
-
             animatedProps.limScreens.forEach((scr, idx) => {
                 scr.material.emissiveIntensity = 0.35 + Math.sin(elapsed * 2.4 + idx) * 0.14;
             });
 
+            animatedProps.christmasOrnaments.forEach((orn, idx) => {
+                orn.material.emissiveIntensity = 0.4 + Math.sin(elapsed * 4.0 + idx * 0.8) * 0.35;
+            });
+
+            animatedProps.scienceBubbles.forEach((tube, idx) => {
+                tube.position.y = 0.96 + Math.sin(elapsed * 3.0 + idx) * 0.03;
+            });
+
+            animatedProps.flags.forEach((fl) => {
+                fl.mesh.rotation.y = Math.sin(elapsed * 3.2 + fl.phase) * 0.14;
+            });
+
             animatedProps.theaterProps.forEach((prop, idx) => {
-                prop.rotation.z = Math.sin(elapsed * 4.5 * boost('teatro') + idx * 1.4) * 0.05 * boost('teatro');
+                prop.rotation.z = Math.sin(elapsed * 4.2 + idx * 1.4) * 0.04;
             });
-
-            animatedProps.musicalNotes.forEach((n) => {
-                const speed = 2.2 * boost('teatro');
-                n.mesh.position.y = n.baseY + ((elapsed * speed + n.phase) % 0.9);
-            });
-
-            if (animatedProps.scienceBeam) {
-                const bBoost = boost('scientifico');
-                animatedProps.scienceBeam.material.emissiveIntensity = 0.6 + Math.sin(elapsed * 6 * bBoost) * 0.4;
-            }
-            if (animatedProps.atomRing) {
-                animatedProps.atomRing.rotation.x += 0.025 * boost('scientifico');
-                animatedProps.atomRing.rotation.y += 0.035 * boost('scientifico');
-            }
-
-            if (animatedProps.globeMesh) {
-                animatedProps.globeMesh.rotation.y += 0.012 * boost('umanistico');
-            }
 
             if (animatedProps.printHead) {
-                const pBoost = boost('informatica');
-                animatedProps.printHead.position.x = Math.sin(elapsed * 5.2 * pBoost) * 0.15;
-                animatedProps.printHead.position.y = 0.34 + ((Math.sin(elapsed * 1.4 * pBoost) + 1) * 0.5) * 0.14;
-            }
-            if (animatedProps.printLaser) {
-                animatedProps.printLaser.material.emissiveIntensity = 0.6 + Math.abs(Math.sin(elapsed * 8 * boost('informatica'))) * 0.6;
+                animatedProps.printHead.position.x = -1.45 + Math.sin(elapsed * 5.2) * 0.15;
             }
             if (animatedProps.miniRobot) {
-                const rBoost = boost('informatica');
-                animatedProps.miniRobot.position.x = Math.sin(elapsed * 1.6 * rBoost) * 1.25;
-                animatedProps.miniRobot.rotation.y = Math.cos(elapsed * 1.6 * rBoost) * 0.45;
+                animatedProps.miniRobot.position.x = Math.sin(elapsed * 1.6) * 1.25;
+                animatedProps.miniRobot.rotation.y = Math.cos(elapsed * 1.6) * 0.45;
             }
 
             if (animatedProps.basketball) {
-                animatedProps.basketball.position.y = 0.42 + Math.abs(Math.sin(elapsed * 3.6 * boost('palestra'))) * 0.85;
+                animatedProps.basketball.position.y = 0.42 + Math.abs(Math.sin(elapsed * 3.6)) * 0.85;
             }
 
-            animatedProps.nfcBadges.forEach((badge, idx) => {
-                badge.material.emissiveIntensity = 0.3 + Math.sin(elapsed * 3.2 + idx) * 0.2;
-            });
-
-            animatedProps.entranceDoors.forEach((doors) => {
-                const openOffset = selectedRoomId === 'ingresso_arte' ? 0.38 : 0;
-                doors.left.position.x += (-0.55 - openOffset - doors.left.position.x) * 0.1;
-                doors.right.position.x += (0.55 + openOffset - doors.right.position.x) * 0.1;
-            });
+            if (Array.isArray(animatedProps.nfcBadges)) {
+                animatedProps.nfcBadges.forEach((badge, idx) => {
+                    badge.material.emissiveIntensity = 0.3 + Math.sin(elapsed * 3.2 + idx) * 0.2;
+                });
+            }
 
             animatedProps.treeCrowns.forEach((crown, idx) => {
                 crown.rotation.z = Math.sin(elapsed * 1.3 + idx * 0.9) * 0.035;
@@ -1878,13 +2175,14 @@
                 const basePathY = pA.y + (pB.y - pA.y) * localT;
                 const floorLift = v.floor === 2 ? explodedOffset : 0;
 
-                const stepSwing = Math.sin(elapsed * 5.2 + idx * 1.7) * 0.35;
-                const bob = Math.abs(Math.sin(elapsed * 5.2 + idx * 1.7)) * 0.025;
+                // Passo lento oscillante di gambe, braccia e leggero sobbalzo
+                const stepSwing = Math.sin(elapsed * 3.8 + idx * 1.7) * 0.34;
+                const bob = Math.abs(Math.sin(elapsed * 3.8 + idx * 1.7)) * 0.022;
 
                 v.legL.rotation.x = stepSwing;
                 v.legR.rotation.x = -stepSwing;
-                v.armL.rotation.x = -stepSwing * 0.65;
-                v.armR.rotation.x = stepSwing * 0.65;
+                v.armL.rotation.x = -stepSwing * 0.7;
+                v.armR.rotation.x = stepSwing * 0.7;
 
                 v.group.position.set(currX, basePathY + floorLift + bob, currZ);
 
@@ -1898,7 +2196,14 @@
             renderer.render(scene, camera);
         }
 
-        window.onload = function () {
+        let appBooted = false;
+        function bootApp() {
+            if (appBooted) return;
+            if (typeof THREE === 'undefined') {
+                setTimeout(bootApp, 60);
+                return;
+            }
+            appBooted = true;
             try {
                 initScene();
                 animate();
@@ -1906,7 +2211,14 @@
                 console.error('Errore avvio Open Day 3D:', err);
                 showToast('⚠️ Errore durante il caricamento della scena 3D.');
             }
-        };
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootApp);
+        } else {
+            bootApp();
+        }
+        window.addEventListener('load', bootApp);
     </script>
 </body>
 </html>
