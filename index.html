@@ -231,11 +231,22 @@
                         <span>📲</span>
                         <span id="btn-tap-nfc-label">Appoggia &amp; Timbra NFC</span>
                     </button>
+                    <button id="btn-pin-stamp" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition active:scale-95" title="Timbra con Codice PIN Aula">
+                        🔑 PIN
+                    </button>
                     <button id="btn-write-nfc" class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition active:scale-95" title="Scrivi URI univoco su Tag NFC fisico (Web NFC)">
                         ✍️
                     </button>
                     <button id="btn-copy-nfc" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs py-2.5 px-3 rounded-xl transition active:scale-95" title="Copia URI univoco Tag NFC">
                         📋
+                    </button>
+                </div>
+
+                <!-- Box inserimento PIN aula (opzionale) -->
+                <div id="pin-input-box" class="hidden mt-2 flex items-center gap-1.5">
+                    <input id="input-room-pin" type="text" inputmode="numeric" maxlength="4" placeholder="Codice 4 cifre aula..." class="flex-1 bg-slate-950 text-white text-xs font-mono px-2.5 py-2 rounded-lg border border-slate-700 focus:outline-none focus:border-emerald-400">
+                    <button id="btn-confirm-pin" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-2 rounded-lg transition">
+                        Conferma
                     </button>
                 </div>
             </div>
@@ -324,6 +335,7 @@
                 nfc: {
                     uid: '04:12:NA:01:8A',
                     token: 'NA26-ART-71C9',
+                    pin: '7101',
                     title: 'TIMBRO INGRESSO-ARTE',
                     ndefText: 'IC_NOVIO_ATELLANO|INGRESSO_ARTE|TOKEN:NA26-ART-71C9',
                     uri: 'https://novioa.github.io/openday/?stamp=ingresso_arte&token=NA26-ART-71C9'
@@ -349,6 +361,7 @@
                 nfc: {
                     uid: '04:92:NA:07:5D',
                     token: 'NA26-SCI-53M8',
+                    pin: '5302',
                     title: 'TIMBRO SCIENTIFICO',
                     ndefText: 'IC_NOVIO_ATELLANO|SCIENTIFICO|TOKEN:NA26-SCI-53M8',
                     uri: 'https://novioa.github.io/openday/?stamp=scientifico&token=NA26-SCI-53M8'
@@ -377,6 +390,7 @@
                 nfc: {
                     uid: '04:48:NA:03:1E',
                     token: 'NA26-LNG-38D5',
+                    pin: '3803',
                     title: 'TIMBRO LINGUISTICO',
                     ndefText: 'IC_NOVIO_ATELLANO|LINGUISTICO|TOKEN:NA26-LNG-38D5',
                     uri: 'https://novioa.github.io/openday/?stamp=linguistico&token=NA26-LNG-38D5'
@@ -401,6 +415,7 @@
                 nfc: {
                     uid: '04:35:NA:02:9C',
                     token: 'NA26-TTR-94F2',
+                    pin: '9404',
                     title: 'TIMBRO TEATRO',
                     ndefText: 'IC_NOVIO_ATELLANO|TEATRO|TOKEN:NA26-TTR-94F2',
                     uri: 'https://novioa.github.io/openday/?stamp=teatro&token=NA26-TTR-94F2'
@@ -425,6 +440,7 @@
                 nfc: {
                     uid: '04:84:NA:06:2F',
                     token: 'NA26-UMN-47K3',
+                    pin: '4705',
                     title: 'TIMBRO UMANISTICO (PT)',
                     ndefText: 'IC_NOVIO_ATELLANO|PIANO_TERRA|UMANISTICO|TOKEN:NA26-UMN-47K3',
                     uri: 'https://novioa.github.io/openday/?stamp=umanistico&token=NA26-UMN-47K3'
@@ -448,6 +464,7 @@
                 nfc: {
                     uid: '04:71:NA:04:3D',
                     token: 'NA26-PLS-62B8',
+                    pin: '6206',
                     title: 'TIMBRO PALESTRA',
                     ndefText: 'IC_NOVIO_ATELLANO|PALESTRA|TOKEN:NA26-PLS-62B8',
                     uri: 'https://novioa.github.io/openday/?stamp=palestra&token=NA26-PLS-62B8'
@@ -473,6 +490,7 @@
                 nfc: {
                     uid: '04:59:NA:05:7B',
                     token: 'NA26-INF-85E4',
+                    pin: '8507',
                     title: 'TIMBRO INFORMATICA (2° P.)',
                     ndefText: 'IC_NOVIO_ATELLANO|2_PIANO|TOKEN:NA26-INF-85E4',
                     uri: 'https://novioa.github.io/openday/?stamp=informatica&token=NA26-INF-85E4'
@@ -492,10 +510,67 @@
         let isExploded = false;
         const collectedStamps = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
         const programmedNfcStamps = {};
+        let isWebNfcScanning = false;
         const clickableMeshes = [];
         const roomGroups = {};
         let secondFloorDeck = null;
         let staircaseGroup = null;
+
+        async function startAutoWebNfcReader(silent = false) {
+            if (isWebNfcScanning) return;
+            if (!('NDEFReader' in window)) {
+                if (!silent) {
+                    showToast('ℹ️ Web NFC non supportato su questo browser.');
+                }
+                return;
+            }
+            try {
+                const ndef = new NDEFReader();
+                await ndef.scan();
+                isWebNfcScanning = true;
+
+                ndef.onreading = (event) => {
+                    const hwSerial = event.serialNumber || '';
+                    const decoder = new TextDecoder();
+                    let combinedText = '';
+                    for (const record of event.message.records) {
+                        combinedText += ' ' + decoder.decode(record.data);
+                    }
+
+                    const matchedRoom = ROOMS_CONFIG.find(
+                        (r) =>
+                            combinedText.includes(r.nfc.token) ||
+                            combinedText.toLowerCase().includes(r.id) ||
+                            combinedText.toLowerCase().includes(r.nfc.uid.toLowerCase())
+                    );
+
+                    if (matchedRoom) {
+                        if (hwSerial) {
+                            if (!boundHardwareSerials[matchedRoom.id]) {
+                                boundHardwareSerials[matchedRoom.id] = hwSerial;
+                            } else if (boundHardwareSerials[matchedRoom.id] !== hwSerial) {
+                                playNfcBeep(false);
+                                showToast(`⛔ Chip NFC diverso da quello registrato per ${matchedRoom.name}!`);
+                                return;
+                            }
+                        }
+                        selectRoom(matchedRoom.id);
+                        stampRoomNfc(matchedRoom.id, hwSerial ? `NFC HW ${hwSerial}` : 'Web NFC', matchedRoom.nfc.token);
+                    } else {
+                        playNfcBeep(false);
+                        showToast('⚠️ Tag NFC non riconosciuto per nessuna aula dell\'Open Day.');
+                    }
+                };
+
+                if (!silent) {
+                    showToast('📡 Lettore Web NFC attivo! Avvicina la NFC Card.');
+                }
+            } catch (err) {
+                if (!silent) {
+                    showToast('⚠️ Impossibile avviare il lettore Web NFC.');
+                }
+            }
+        }
 
         let animatedProps = {
             basketball: null,
@@ -2076,6 +2151,8 @@
             document.getElementById('nfc-uri').textContent = roomCfg.nfc.uri;
 
             updateCardNfcStatus(roomId);
+            document.getElementById('pin-input-box').classList.add('hidden');
+            document.getElementById('input-room-pin').value = '';
             document.getElementById('room-card').classList.remove('hidden');
         }
 
@@ -2287,6 +2364,7 @@
                 welcomeOverlay.classList.add('opacity-0', 'pointer-events-none');
                 setTimeout(() => welcomeOverlay.classList.add('hidden'), 450);
                 playNfcBeep(true);
+                startAutoWebNfcReader(true);
             });
 
             document.getElementById('btn-show-logo').addEventListener('click', () => {
@@ -2303,6 +2381,28 @@
             document.getElementById('btn-tap-nfc').addEventListener('click', () => {
                 if (selectedRoomId) {
                     stampRoomNfc(selectedRoomId, 'Appoggio 3D', programmedNfcStamps[selectedRoomId].token);
+                }
+            });
+
+            document.getElementById('btn-pin-stamp').addEventListener('click', () => {
+                const pinBox = document.getElementById('pin-input-box');
+                pinBox.classList.toggle('hidden');
+                if (!pinBox.classList.contains('hidden')) {
+                    document.getElementById('input-room-pin').focus();
+                }
+            });
+
+            document.getElementById('btn-confirm-pin').addEventListener('click', () => {
+                if (!selectedRoomId) return;
+                const roomCfg = ROOMS_CONFIG.find((r) => r.id === selectedRoomId);
+                const enteredPin = document.getElementById('input-room-pin').value.trim();
+                if (roomCfg && enteredPin === roomCfg.nfc.pin) {
+                    document.getElementById('pin-input-box').classList.add('hidden');
+                    document.getElementById('input-room-pin').value = '';
+                    stampRoomNfc(selectedRoomId, 'Codice PIN Aula', roomCfg.nfc.token);
+                } else {
+                    playNfcBeep(false);
+                    showToast('⛔ Codice PIN aula errato!');
                 }
             });
 
@@ -2630,61 +2730,49 @@
                 const currZ = pA.z + (pB.z - pA.z) * localT;
 
                 const stepSwing = Math.sin(elapsed * 4.2) * 0.34;
+                const bob = Math.abs(Math.sin(elapsed * 4.2)) * 0.02;
+
                 sw.legL.rotation.x = stepSwing;
                 sw.legR.rotation.x = -stepSwing;
                 sw.armL.rotation.x = -stepSwing * 0.65;
                 sw.armR.rotation.x = stepSwing * 0.65;
 
-                sw.group.position.set(currX, currY, currZ);
+                sw.group.position.set(currX, currY + bob, currZ);
 
-                const dx = forward ? (pB.x - pA.x) : (pA.x - pB.x);
-                const dy = forward ? (pB.y - pA.y) : (pA.y - pB.y);
-                const dz = forward ? (pB.z - pA.z) : (pA.z - pB.z);
-                if (Math.hypot(dx, dz) > 0.001) {
-                    sw.group.rotation.y = Math.atan2(dx, dz);
+                const dirX = forward ? (pB.x - pA.x) : (pA.x - pB.x);
+                const dirZ = forward ? (pB.z - pA.z) : (pA.z - pB.z);
+                if (Math.hypot(dirX, dirZ) > 0.001) {
+                    sw.group.rotation.y = Math.atan2(dirX, dirZ);
                 }
-                sw.group.rotation.x = Math.atan2(dy, Math.hypot(dx, dz)) * -0.25;
             }
 
             renderer.render(scene, camera);
         }
 
-        // =========================================================================
-        // 11. LETTURA E VERIFICA TOKEN UNIVOCO (?stamp=...&token=...) DA TAG NFC REALE
-        // =========================================================================
-        // 11. LETTURA AUTOMATICA PARAMETRI ?stamp=...&token=... DA TAG NFC REALE
-        // =========================================================================
         function checkNfcUrlParameter() {
             try {
                 const params = new URLSearchParams(window.location.search);
                 const stampParam = params.get('stamp');
                 const tokenParam = params.get('token');
-                if (!stampParam && !tokenParam) return;
+                if (!stampParam) return;
 
-                const matchedRoom = ROOMS_CONFIG.find(
-                    (r) =>
-                        (stampParam && r.id.toLowerCase() === stampParam.trim().toLowerCase()) ||
-                        (tokenParam && r.nfc.token === tokenParam.trim())
-                );
-
-                // Pulisce i parametri sensibili dall'URL subito dopo la lettura
-                if (window.history && window.history.replaceState) {
-                    window.history.replaceState({}, document.title, window.location.pathname);
-                }
-
+                const matchedRoom = ROOMS_CONFIG.find((r) => r.id === stampParam);
                 if (matchedRoom) {
                     const welcomeOverlay = document.getElementById('welcome-overlay');
                     if (welcomeOverlay) {
                         welcomeOverlay.classList.add('hidden', 'opacity-0', 'pointer-events-none');
                     }
                     selectRoom(matchedRoom.id);
-                    stampRoomNfc(matchedRoom.id, 'Link Tag NFC', tokenParam || '');
-                } else {
-                    playNfcBeep(false);
-                    showToast('⛔ Link NFC non valido o token non corrispondente!');
+                    stampRoomNfc(matchedRoom.id, 'NFC Card Link', tokenParam);
+                    startAutoWebNfcReader(true);
+                }
+
+                if (window.history && typeof window.history.replaceState === 'function') {
+                    const cleanUrl = window.location.pathname + window.location.hash;
+                    window.history.replaceState({}, document.title, cleanUrl);
                 }
             } catch (err) {
-                console.warn('Errore lettura parametro URL NFC:', err);
+                console.warn('Errore lettura parametri NFC dall\'URL:', err);
             }
         }
 
